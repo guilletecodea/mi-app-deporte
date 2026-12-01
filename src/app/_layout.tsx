@@ -63,6 +63,12 @@ export default function RootLayout() {
         <Stack.Screen name="programs/index" options={{ title: "Programas" }} />
         <Stack.Screen name="programs/[id]" options={{ title: "Programa" }} />
         <Stack.Screen name="records" options={{ title: "Récords personales" }} />
+        <Stack.Screen name="nutrition/index" options={{ title: "Nutrición" }} />
+        <Stack.Screen name="nutrition/add" options={{ title: "Añadir comida" }} />
+        <Stack.Screen name="nutrition/library" options={{ title: "Alimentos y comidas" }} />
+        <Stack.Screen name="nutrition/meal" options={{ title: "Comida guardada" }} />
+        <Stack.Screen name="nutrition/food" options={{ title: "Alimento" }} />
+        <Stack.Screen name="nutrition/goals" options={{ title: "Objetivos de nutrición" }} />
       </Stack>
     </SafeAreaProvider>
   );

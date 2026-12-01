@@ -60,6 +60,9 @@ src/
     body/           Peso, medidas corporales (cm) y datos de fotos de progreso (las imágenes van aparte).
     performance/    Marcas físicas: catálogo de pruebas (ids estables), pruebas propias, registros.
     programs/       Programas por semanas con semanas de descarga; programa activo y avance de semana.
+    nutrition/      foods.ts (alimentos por 100 g/ml, ids estables), dishes.ts (platos para registro
+                    aproximado), store (registros, alimentos propios, favoritos, comidas guardadas, objetivos),
+                    calc.ts, hooks (resumen del día/rango, objetivo de proteína).
     settings/       Perfil, preferencias, calendario semanal (por defecto, la semana del usuario).
     data/           hydration.ts (lista PERSISTED_STORES) y backup.ts (JSON/CSV, importar, borrar).
   lib/              Utilidades: idb (IndexedDB: almacenes "kv" y "photos"), kv, photo-store, image
@@ -106,6 +109,10 @@ app.json            Configuración de la app. app.config.ts solo añade la ruta 
 - Los récords se calculan al terminar la sesión y se guardan en el entrenamiento.
 - Fotos: la imagen (Blob) está en el almacén "photos" de IndexedDB y sus datos en `body.photos`
   con el mismo id. La copia JSON NO incluye las imágenes (solo sus datos). Borrar datos las borra.
+- Nutrición: cada registro guarda una COPIA de sus nutrientes (no cambia si luego se edita el alimento).
+  `approximate: true` en platos aproximados y estimaciones manuales: se muestran con «≈». Las medias
+  solo cuentan días con registros (no obligar a apuntarlo todo). Objetivo de proteína por kg (usa el
+  último peso) o en gramos; kcal, carbohidratos y grasa son opcionales.
 - Programas: cada entrenamiento de programa guarda `program: { id, week, deload }`. Las sesiones de
   descarga se excluyen de la progresión doble y del estancamiento. La semana avanza sola al
   completar todas las rutinas de la semana (`advanceProgramIfWeekComplete`).
@@ -215,9 +222,16 @@ progresión, nutrición, calendario, recuperación, informes, objetivos, ajustes
 - Mapa anatómico frontal/posterior por series del periodo y series semanales por músculo (8 semanas).
 - Récords personales: últimos récords y mejores marcas por ejercicio.
 
+**Fase 3 (hecha, v0.4.0):**
+- Nutrición flexible: registro por alimento y cantidad (59 alimentos base, unidades habituales),
+  aproximado por plato típico (30 platos, ración pequeña/mediana/grande, marcado «≈»), a mano
+  (estimación o datos exactos), rápido (comidas guardadas de un toque y recientes).
+- Comidas habituales, recetas (con raciones), batidos y tentempiés a partir de alimentos; alimentos
+  propios con valores de etiqueta; favoritos.
+- Día con navegación por fechas, totales, proteína frente a objetivo (%), medias de 7 días y gráfica.
+- Inicio muestra la nutrición de hoy. Copia de seguridad v3 y CSV de nutrición.
+
 **Pendiente (por orden propuesto):**
-- Fase 3: nutrición flexible (detallada, aproximada marcada como tal, rápida; alimentos, recetas,
-  batidos y comidas guardadas; objetivo de proteína y medias).
 - Fase 4: calendario mensual con fútbol/partidos/cardio registrados, reprogramar y marcar;
   recuperación subjetiva diaria (sueño, fatiga, agujetas, energía, estrés) frente a carga.
 - Fase 5: informes semanales/mensuales automáticos, objetivos con % de progreso, calculadoras

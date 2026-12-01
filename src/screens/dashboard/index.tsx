@@ -8,7 +8,9 @@ import { LaneMark } from "@/components/lane-mark";
 import { LineChart } from "@/components/line-chart";
 import { Screen } from "@/components/screen";
 import { Stat } from "@/components/stat";
+import { GoalBar } from "@/components/goal-bar";
 import { useBodyStore } from "@/features/body/store";
+import { useDaySummary, useProteinTarget } from "@/features/nutrition/hooks";
 import { useActiveProgram } from "@/features/programs/use-active-program";
 import { useRoutinesStore } from "@/features/routines/store";
 import { nextGymDay } from "@/features/settings/schedule";
@@ -18,7 +20,7 @@ import { workoutSetCount, workoutVolume, workoutsBetween } from "@/features/work
 import { useWorkoutsStore } from "@/features/workouts/store";
 import { useStartWorkout } from "@/features/workouts/use-start-workout";
 import { useNow } from "@/lib/use-now";
-import { DAY_MS, addDays, fromDayKey, sameDay, startOfWeek, weekdayIndex } from "@/lib/dates";
+import { DAY_MS, addDays, fromDayKey, sameDay, startOfWeek, toDayKey, weekdayIndex } from "@/lib/dates";
 import {
   WEEKDAYS_SHORT,
   formatDate,
@@ -57,6 +59,8 @@ export function Dashboard() {
   const weekVolume = weekWorkouts.reduce((s, w) => s + workoutVolume(w), 0);
 
   const program = useActiveProgram();
+  const todayNutrition = useDaySummary(toDayKey(today));
+  const proteinGoal = useProteinTarget();
   const next = nextGymDay(schedule, today);
   const nextRoutine = next?.day.routineId ? routines.find((r) => r.id === next.day.routineId) : undefined;
   const todayPlan = schedule[weekdayIndex(today)];
@@ -155,6 +159,23 @@ export function Dashboard() {
             <Stat label="Series" value={String(weekSets)} />
           </View>
           <Text style={styles.footnote}>Volumen levantado: {formatVolume(weekVolume)}</Text>
+        </Group>
+      </Section>
+
+      <Section
+        title="Nutrición de hoy"
+        action={<Button label="Añadir" variant="ghost" icon="plus" onPress={() => router.push("/nutrition/add")} />}
+      >
+        <Group style={styles.padded}>
+          <GoalBar label="Proteína" value={todayNutrition.totals.p} goal={proteinGoal} unit="g" strong />
+          <Text style={styles.footnote}>
+            {todayNutrition.entries.length === 0
+              ? "Nada apuntado hoy. Puedes usar platos aproximados o tus comidas guardadas."
+              : `${todayNutrition.approximate ? "≈ " : ""}${formatNumber(Math.round(todayNutrition.totals.kcal))} kcal en ${todayNutrition.entries.length} ${todayNutrition.entries.length === 1 ? "registro" : "registros"}.`}
+          </Text>
+        </Group>
+        <Group>
+          <Row label="Ver el día" onPress={() => router.push("/nutrition")} />
         </Group>
       </Section>
 

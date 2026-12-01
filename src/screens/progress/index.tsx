@@ -104,6 +104,8 @@ export function Progress() {
         <Row icon="flag" label="Marcas físicas" detail="Dominadas, saltos, carrera…" onPress={() => router.push("/performance")} />
         <Separator />
         <Row icon="trophy" label="Récords personales" onPress={() => router.push("/records")} />
+        <Separator />
+        <Row icon="note" label="Nutrición" detail="Calorías, proteína y medias semanales" onPress={() => router.push("/nutrition")} />
       </Group>
     </Section>
   );

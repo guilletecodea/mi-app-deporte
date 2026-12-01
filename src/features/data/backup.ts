@@ -2,6 +2,8 @@ import { useBodyStore } from "@/features/body/store";
 import { MEASURES, MEASURE_LABELS } from "@/features/body/types";
 import { findExercise, useExercisesStore } from "@/features/exercises/store";
 import { MUSCLE_LABELS } from "@/features/exercises/types";
+import { DEFAULT_GOALS, useNutritionStore } from "@/features/nutrition/store";
+import { MEAL_SLOT_LABELS } from "@/features/nutrition/types";
 import { usePerformanceStore } from "@/features/performance/store";
 import { useProgramsStore } from "@/features/programs/store";
 import { useRoutinesStore } from "@/features/routines/store";
@@ -12,7 +14,7 @@ import { toDayKey } from "@/lib/dates";
 import { clearPhotos } from "@/lib/photo-store";
 
 const APP_ID = "athletic-os";
-const BACKUP_VERSION = 2;
+const BACKUP_VERSION = 3;
 
 export type Backup = {
   app: typeof APP_ID;
@@ -29,6 +31,11 @@ export type Backup = {
     photos?: ReturnType<typeof useBodyStore.getState>["photos"];
     performance?: Pick<ReturnType<typeof usePerformanceStore.getState>, "customTests" | "entries">;
     programs?: Pick<ReturnType<typeof useProgramsStore.getState>, "programs" | "active">;
+    /** Desde la versión 3 de la copia. */
+    nutrition?: Pick<
+      ReturnType<typeof useNutritionStore.getState>,
+      "entries" | "customFoods" | "favoriteFoods" | "savedMeals" | "goals"
+    >;
     settings: Pick<ReturnType<typeof useSettingsStore.getState>, "profile" | "preferences" | "schedule">;
   };
 };
@@ -39,6 +46,7 @@ export function createBackup(): Backup {
   const body = useBodyStore.getState();
   const perf = usePerformanceStore.getState();
   const prog = useProgramsStore.getState();
+  const nut = useNutritionStore.getState();
   return {
     app: APP_ID,
     version: BACKUP_VERSION,
@@ -52,6 +60,13 @@ export function createBackup(): Backup {
       photos: body.photos,
       performance: { customTests: perf.customTests, entries: perf.entries },
       programs: { programs: prog.programs, active: prog.active },
+      nutrition: {
+        entries: nut.entries,
+        customFoods: nut.customFoods,
+        favoriteFoods: nut.favoriteFoods,
+        savedMeals: nut.savedMeals,
+        goals: nut.goals,
+      },
       settings: { profile: st.profile, preferences: st.preferences, schedule: st.schedule },
     },
   };
@@ -94,6 +109,13 @@ export function restoreBackup(text: string): { workouts: number; routines: numbe
     entries: d.performance?.entries ?? [],
   });
   useProgramsStore.setState({ programs: d.programs?.programs ?? [], active: d.programs?.active ?? null });
+  useNutritionStore.setState({
+    entries: d.nutrition?.entries ?? [],
+    customFoods: d.nutrition?.customFoods ?? [],
+    favoriteFoods: d.nutrition?.favoriteFoods ?? [],
+    savedMeals: d.nutrition?.savedMeals ?? [],
+    goals: d.nutrition?.goals ?? DEFAULT_GOALS,
+  });
   useSettingsStore.setState({
     profile: d.settings?.profile ?? {},
     preferences: { ...DEFAULT_PREFERENCES, ...d.settings?.preferences },
@@ -110,6 +132,7 @@ export function eraseAllData(): void {
   useBodyStore.setState({ weights: [], measurements: [], photos: [] });
   usePerformanceStore.setState({ customTests: [], entries: [] });
   useProgramsStore.setState({ programs: [], active: null });
+  useNutritionStore.setState({ entries: [], customFoods: [], favoriteFoods: [], savedMeals: [], goals: DEFAULT_GOALS });
   void clearPhotos();
   useSettingsStore.setState({ profile: {}, preferences: DEFAULT_PREFERENCES, schedule: DEFAULT_SCHEDULE });
 }
@@ -176,6 +199,19 @@ export function measurementsCsv(): string {
   const rows = [["fecha", ...MEASURES.map((m) => `${MEASURE_LABELS[m].toLowerCase().replace(/ /g, "_")}_cm`)].join(";")];
   for (const m of useBodyStore.getState().measurements) {
     rows.push([m.day, ...MEASURES.map((k) => (m.values[k] != null ? String(m.values[k]).replace(".", ",") : ""))].join(";"));
+  }
+  return "\uFEFF" + rows.join("\n");
+}
+
+/** Registro de comidas: una fila por alimento o plato. Las estimaciones van marcadas. */
+export function nutritionCsv(): string {
+  const rows = ["fecha;comida;alimento;kcal;proteina_g;carbohidratos_g;grasa_g;aproximado"];
+  const entries = [...useNutritionStore.getState().entries].sort((a, b) => a.day.localeCompare(b.day) || a.createdAt - b.createdAt);
+  const num = (v: number) => String(Math.round(v * 10) / 10).replace(".", ",");
+  for (const e of entries) {
+    rows.push(
+      [e.day, MEAL_SLOT_LABELS[e.meal], csvCell(e.name), Math.round(e.kcal), num(e.p), num(e.c), num(e.f), e.approximate ? "sí" : "no"].join(";"),
+    );
   }
   return "\uFEFF" + rows.join("\n");
 }

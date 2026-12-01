@@ -10,6 +10,7 @@ import {
   createBackup,
   eraseAllData,
   measurementsCsv,
+  nutritionCsv,
   restoreBackup,
   weightsCsv,
   workoutsCsv,
@@ -143,6 +144,8 @@ export function Settings() {
           <Row icon="edit" label="Medidas corporales" onPress={() => router.push("/measurements")} />
           <Separator />
           <Row icon="calendar" label="Programas por semanas" onPress={() => router.push("/programs")} />
+          <Separator />
+          <Row icon="note" label="Objetivos de nutrición" onPress={() => router.push("/nutrition/goals")} />
         </Group>
       </Section>
 
@@ -174,6 +177,12 @@ export function Settings() {
             icon="share"
             label="Exportar medidas (CSV)"
             onPress={() => run(() => saveTextFile(backupFileName("csv", "-medidas"), measurementsCsv(), "text/csv"))}
+          />
+          <Separator />
+          <Row
+            icon="share"
+            label="Exportar nutrición (CSV)"
+            onPress={() => run(() => saveTextFile(backupFileName("csv", "-nutricion"), nutritionCsv(), "text/csv"))}
           />
           <Separator />
           <Row icon="trash" label="Borrar todos los datos" destructive onPress={erase} />

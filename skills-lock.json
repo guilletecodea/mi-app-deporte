@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "skills": {
+    "ios-camera-and-photos-design": {
+      "source": "heyimjames/ios-design-skills",
+      "commit": "195b5cc2f4861f8dc289abb797ce461240160959",
+      "sourceType": "github",
+      "skillPath": "plugins/heyimjames/skills/camera-and-photos/SKILL.md",
+      "computedHash": "ee9f8f3d4b199e1f1a69130fc2322fd4e159189d4b8a27f0287ffccb64bfa469"
+    },
+    "ios-chat-and-messaging-design": {
+      "source": "heyimjames/ios-design-skills",
+      "commit": "195b5cc2f4861f8dc289abb797ce461240160959",
+      "sourceType": "github",
+      "skillPath": "plugins/heyimjames/skills/chat-and-messaging/SKILL.md",
+      "computedHash": "a07b07e422f45522bf6fef586c23d88b8e7f927208d680a45630e7e2c0b11b41"
+    },
+    "ios-interaction-primitives-design": {
+      "source": "heyimjames/ios-design-skills",
+      "commit": "195b5cc2f4861f8dc289abb797ce461240160959",
+      "sourceType": "github",
+      "skillPath": "plugins/heyimjames/skills/interaction-primitives/SKILL.md",
+      "computedHash": "f4cddbb7cfb7fabe0d87a4877607e49a56a518c2863d1f27824c380315f4d1ae"
+    },
+    "ios-the-final-5-percent": {
+      "source": "heyimjames/ios-design-skills",
+      "commit": "195b5cc2f4861f8dc289abb797ce461240160959",
+      "sourceType": "github",
+      "skillPath": "plugins/heyimjames/skills/the-final-5-percent/SKILL.md",
+      "computedHash": "5b5689905bdbb116844cd58650bc7681aa8952c6c99982722a04fa250178af51"
+    },
+    "macos-app-design": {
+      "source": "heyimjames/ios-design-skills",
+      "commit": "195b5cc2f4861f8dc289abb797ce461240160959",
+      "sourceType": "github",
+      "skillPath": "plugins/heyimjames/skills/macos-app-design/SKILL.md",
+      "computedHash": "1340a2f9f156bb62da184a635d4f2ce1a56d4184a2904e36dd6356a191a1b02f"
+    },
+    "swiftui-design-skill": {
+      "source": "wholiver/swiftui-design-skill",
+      "commit": "2c82638ebd3c801d9d2d12b5f2d6c20495939995",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "6235b57ad94fa6784060e9c68637f76d3c6318d4cd8a889ab0c0204c37b375b2"
+    }
+  }
+}

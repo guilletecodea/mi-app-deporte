@@ -74,9 +74,12 @@ app.json            Configuración de la app. app.config.ts solo añade la ruta 
 - Expo Router (SDK 58) da márgenes seguros a 0 en la web. Por eso `src/app/_layout.tsx` envuelve la app
   en su propio `SafeAreaProvider`, que mide los reales con `env(safe-area-inset-*)`. No quitarlo: sin él,
   la cabecera queda bajo la hora/batería y la barra inferior bajo el indicador de inicio.
-- Barra de estado `black` (opaca), NO `black-translucent`: con translúcida iOS solapaba la cabecera con la
-  hora y dejaba un hueco abajo. `+html.tsx` fija `--app-height` = `window.innerHeight` (zona visible real).
+- Barra de estado `black-translucent` (la que tiene el iPhone del usuario; iOS la fija al instalar).
+  En modo app iOS da a la página la altura de la pantalla + la barra de estado (comprobado con captura
+  real: la barra de pestañas quedaba 59 pt fuera). `+html.tsx` fija `--app-height` = `screen.height`
+  solo en modo app. No usar `innerHeight` ni `100%` para esto.
 - Ajustes muestra al final un diagnóstico (ventana, pantalla, bordes) para pedir capturas al usuario.
+  TEMPORAL: también aparece al final de Inicio; quitarlo cuando el ajuste en el iPhone esté confirmado.
 - Usar siempre `useSafeAreaInsets()` para separar contenido de los bordes; nunca márgenes fijos.
 - Para probarlo sin iPhone: simular los márgenes en Playwright (59 px arriba, 34 px abajo) parcheando
   `getComputedStyle` del elemento de medición de react-native-safe-area-context.

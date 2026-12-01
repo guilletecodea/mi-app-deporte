@@ -5,12 +5,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 export function useScreenDiagnostics(): string {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const screen = typeof window !== "undefined" ? window.screen : undefined;
-  return [
-    `ventana ${Math.round(width)}×${Math.round(height)}`,
-    screen ? `pantalla ${screen.width}×${screen.height}` : null,
-    `bordes ${Math.round(insets.top)}/${Math.round(insets.bottom)}`,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const parts = [`ventana ${Math.round(width)}×${Math.round(height)}`];
+  if (typeof window !== "undefined") {
+    parts.push(
+      `pantalla ${window.screen.width}×${window.screen.height}`,
+      `visible ${window.innerHeight}/${document.documentElement.clientHeight}/${Math.round(window.visualViewport?.height ?? 0)}`,
+    );
+  }
+  parts.push(`bordes ${Math.round(insets.top)}/${Math.round(insets.bottom)}`);
+  return parts.join(", ");
 }

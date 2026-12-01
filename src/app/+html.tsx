@@ -26,14 +26,14 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="theme-color" content={palette.night} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
-        {/* "black": barra de estado opaca; la app empieza debajo de la hora y la batería (sin solaparse). */}
-        <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+        {/* Translúcida: la app ocupa toda la pantalla y se separa de la hora con los márgenes seguros. */}
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="ATHLETIC OS" />
         <link rel="apple-touch-icon" href={`${base}/icons/apple-touch-icon.png`} />
         <link rel="manifest" href={`${base}/manifest.json`} />
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: documentStyle }} />
-        <script dangerouslySetInnerHTML={{ __html: fullHeightScript }} />
+        <script dangerouslySetInnerHTML={{ __html: fullScreenScript }} />
         {headNodes}
       </head>
       <body {...bodyAttributes}>
@@ -45,16 +45,22 @@ export default function Root({ children }: PropsWithChildren) {
 }
 
 /**
- * La altura de la app es exactamente la zona visible (window.innerHeight). En iPhone, "100%"
- * puede no coincidir con lo visible y dejar un hueco o cortar la barra inferior.
+ * Abierta desde la pantalla de inicio, la app ocupa la pantalla entera, pero iOS da a la página una
+ * altura mayor (pantalla + barra de estado) y la barra de pestañas queda fuera. Comprobado con una
+ * captura de un iPhone real. En ese modo la altura correcta es la de la pantalla (screen.height).
+ * En Safari normal no se toca nada.
  */
-const fullHeightScript = `
+const fullScreenScript = `
 (function () {
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (!standalone) return;
   function fit() {
-    document.documentElement.style.setProperty("--app-height", window.innerHeight + "px");
+    var portrait = !window.matchMedia || window.matchMedia("(orientation: portrait)").matches;
+    var h = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    document.documentElement.style.setProperty("--app-height", h + "px");
   }
   fit();
-  window.addEventListener("resize", fit);
   window.addEventListener("orientationchange", function () { setTimeout(fit, 300); });
 })();
 `;

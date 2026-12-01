@@ -32,6 +32,7 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="manifest" href={`${base}/manifest.json`} />
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: documentStyle }} />
+        <script dangerouslySetInnerHTML={{ __html: fullHeightScript }} />
         {headNodes}
       </head>
       <body {...bodyAttributes}>
@@ -42,7 +43,27 @@ export default function Root({ children }: PropsWithChildren) {
   );
 }
 
+/**
+ * Abierta desde la pantalla de inicio, iOS a veces calcula la altura de la página sin la barra de
+ * estado y deja un hueco abajo. En ese modo la app ocupa la pantalla entera: se fija la altura real.
+ */
+const fullHeightScript = `
+(function () {
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (!standalone) return;
+  function fit() {
+    var h = Math.max(window.innerHeight, window.screen.height);
+    document.documentElement.style.setProperty("--app-height", h + "px");
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  window.addEventListener("orientationchange", fit);
+})();
+`;
+
 const documentStyle = `
+html, body, #root { height: var(--app-height, 100%); }
 html, body { background-color: ${palette.night}; overscroll-behavior: none; }
 body { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 `;

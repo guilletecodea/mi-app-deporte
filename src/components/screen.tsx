@@ -24,7 +24,7 @@ export function Screen({ children, title, subtitle, headerRight, bottomInset = 0
         styles.content,
         {
           paddingTop: title ? insets.top + spacing.lg : spacing.md,
-          paddingBottom: spacing.xxl + bottomInset,
+          paddingBottom: spacing.xxl + bottomInset + insets.bottom,
         },
       ]}
       keyboardShouldPersistTaps="handled"

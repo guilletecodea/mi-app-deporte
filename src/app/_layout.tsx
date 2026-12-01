@@ -5,6 +5,7 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useDataHydrated } from "@/features/data/hydration";
 import { requestPersistentStorage } from "@/lib/kv";
@@ -30,8 +31,10 @@ export default function RootLayout() {
 
   if (!ready) return null;
 
+  // Expo Router da márgenes seguros a 0 en la web: este proveedor mide los reales del iPhone
+  // (barra de estado, isla dinámica, indicador de inicio) con env(safe-area-inset-*).
   return (
-    <>
+    <SafeAreaProvider style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar style="light" />
       <Stack
         screenOptions={{
@@ -54,6 +57,6 @@ export default function RootLayout() {
         <Stack.Screen name="weight" options={{ title: "Peso corporal" }} />
         <Stack.Screen name="schedule" options={{ title: "Calendario semanal" }} />
       </Stack>
-    </>
+    </SafeAreaProvider>
   );
 }

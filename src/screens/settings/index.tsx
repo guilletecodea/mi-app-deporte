@@ -172,7 +172,7 @@ export function Settings() {
         </Group>
       </Section>
 
-      <Text style={styles.version}>
+      <Text style={styles.version} selectable>
         ATHLETIC OS {Constants.expoConfig?.version}
         {install === "installed" ? ", instalada en la pantalla de inicio" : install === "browser" ? ", abierta en Safari" : ""}
         {"\n"}

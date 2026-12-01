@@ -1,6 +1,6 @@
 {
   "name": "athletic-os",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/barlow-condensed": "^0.4.1",

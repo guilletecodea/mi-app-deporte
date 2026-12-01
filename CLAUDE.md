@@ -33,6 +33,8 @@ pantalla de inicio (icono propio, pantalla completa, sin barra de Safari).
 - `react-native-web` para la versión web (salida `static`, una página HTML por ruta).
 - `expo-font` + `@expo-google-fonts/barlow-condensed` (tipografía de marca, pesos 600 y 700).
 - `expo-splash-screen`, `expo-constants`, `react-native-safe-area-context`.
+- `zustand` (estado + persistencia), `react-native-svg` (iconos y gráficas propios),
+  `@react-native-async-storage/async-storage` (almacenamiento en la app nativa).
 - ESLint con `eslint-config-expo`.
 - Plantilla de create-expo-app: incluye `@expo/ui`, `expo-image`, `expo-symbols`, `expo-glass-effect`,
   `react-native-reanimated`… (aún sin usar; revisar si siguen haciendo falta antes de la v1).
@@ -41,19 +43,43 @@ pantalla de inicio (icono propio, pantalla completa, sin barra de Safari).
 
 ```
 src/
-  app/            Solo rutas (cada archivo = pantalla). _layout.tsx carga fuentes y el Stack.
-    +html.tsx     Documento HTML de la web: meta etiquetas para instalar en el iPhone. NO tocar
-                  useServerDocumentContext (inyecta los scripts; sin él la web sale en blanco).
-  screens/        Cuerpo de cada pantalla (la ruta solo la renderiza).
-  components/     UI reutilizable (p. ej. lane-mark.tsx, el símbolo de la marca).
-  features/       (futuro) Una carpeta por funcionalidad deportiva: entrenamientos, rutinas…
-                  Dentro: lógica de negocio, tipos y almacenamiento separados de la UI.
-  hooks/          Hooks reutilizables (use-install-state: ¿Safari o instalada?).
-  theme/          ÚNICA fuente de colores, espaciados, radios y tipografía.
-public/           Archivos web estáticos: manifest.json e iconos (icons/).
-assets/brand/     icon.svg = fuente del icono. Los PNG de assets/images y public/icons se generan de él.
-app.json          Configuración de la app. app.config.ts solo añade la ruta base de la web.
+  app/              Solo rutas. (tabs)/ = Inicio, Entrenar, Ejercicios, Progreso, Ajustes.
+                    workout, history/, routines/[id], exercises/[id|edit], exercise-picker, weight, schedule.
+    _layout.tsx     Carga fuentes + datos guardados (no pinta nada hasta tenerlos) y define el Stack.
+    +html.tsx       Documento HTML de la web: meta etiquetas para instalar en el iPhone. NO quitar
+                    useServerDocumentContext (inyecta los scripts; sin él la web sale en blanco).
+  screens/<pantalla>/  Cuerpo de cada pantalla y sus piezas privadas (la ruta solo la renderiza).
+  components/       UI reutilizable: button, group (Section/Group/Row), fields, chip, icon (SVG propios),
+                    line-chart, muscle-bars, stat, screen, empty-state, lane-mark, active-workout-banner.
+  features/         Lógica de negocio y almacenamiento, sin UI:
+    exercises/      catalog.ts (biblioteca base, ids ESTABLES), store (personalizados, favoritos, vídeos), picker.
+    routines/       store con CRUD, reordenar y superseries (toggleSuperset se reutiliza en la sesión).
+    workouts/       store (historial + sesión activa con autoguardado y descanso), stats.ts (volumen,
+                    1RM Epley, récords, series por músculo), hooks.
+    progression/    rules.ts: progresión doble con reglas fijas y explicadas (sin IA).
+    body/           Registros de peso corporal.
+    settings/       Perfil, preferencias, calendario semanal (por defecto, la semana del usuario).
+    data/           hydration.ts (lista PERSISTED_STORES) y backup.ts (JSON/CSV, importar, borrar).
+  lib/              Utilidades: kv (IndexedDB en web / AsyncStorage nativo), persist, dates, format,
+                    confirm (window.confirm en web), files (compartir/descargar y elegir archivos), beep.
+  hooks/            use-install-state (¿Safari o instalada?).
+  theme/            ÚNICA fuente de colores, espaciados, radios y tipografía.
+public/             Archivos web estáticos: manifest.json e iconos (icons/).
+assets/brand/       icon.svg = fuente del icono. Los PNG de assets/images y public/icons se generan de él.
+app.json            Configuración de la app. app.config.ts solo añade la ruta base de la web.
 ```
+
+## Datos (importante)
+
+- Todo se guarda **en el dispositivo** (IndexedDB de Safari). No hay servidor ni cuentas.
+- Cada store usa `persist` de zustand con `persistStorage` y un `name` propio.
+- **Al crear un store nuevo**: añadirlo a `PERSISTED_STORES` (data/hydration.ts) y a la copia de
+  seguridad (`createBackup`, `restoreBackup`, `eraseAllData` en data/backup.ts).
+- **Al cambiar la forma de datos ya guardados**: subir `version` del store y escribir `migrate`.
+  Nunca romper datos existentes: es el registro de entrenamiento a largo plazo del usuario.
+- Los ids de `catalog.ts` no se cambian nunca (el historial los referencia).
+- Series que cuentan para estadísticas: completadas y no de calentamiento (`isWorkingSet`).
+- Los récords se calculan al terminar la sesión y se guardan en el entrenamiento.
 
 ## Convenciones
 
@@ -121,8 +147,52 @@ En `.claude/skills/` (fijadas en `skills-lock.json`): `expo-*` / `eas-*` (de exp
 `frontend-design` (de anthropics/skills). Leer `expo-overview` antes de tareas de Expo y
 `frontend-design` + `expo-design-system` antes de diseñar pantallas.
 
-## Estado
+## Estado y hoja de ruta
 
-- **Fase 0 (completada):** base técnica, identidad visual, iconos, web instalable, publicación automática.
-- Pantalla inicial provisional (`src/screens/welcome`): marca + versión + modo de instalación.
-- Siguiente: definir las funcionalidades deportivas (fase 1).
+Especificación completa del usuario: 13 apartados (dashboard, entrenamientos, biblioteca, progreso,
+progresión, nutrición, calendario, recuperación, informes, objetivos, ajustes, extras). Prioridad:
+1) registro en directo rápido y fiable, 2) historial de series, 3) evolución por ejercicio,
+4) rutinas, 5) estadísticas y récords, 6) peso y medidas, 7) nutrición, 8) calendario,
+9) recuperación, 10) informes. Todo conectado entre sí. Sin IA ni chatbots.
+
+**Fase 0 (hecha):** base técnica, identidad, web instalable, publicación automática.
+
+**Fase 1 (hecha, v0.2.0):**
+- Inicio: próximo gimnasio según calendario, semana (L–D con actividad y días entrenados),
+  entrenamientos/horas/series/volumen, peso actual + 30 días + objetivo + gráfica, último entrenamiento.
+- Rutinas: crear, editar, duplicar, eliminar, reordenar, series, rango de reps, peso objetivo, RIR, RPE,
+  descanso, notas, superseries, sustituir ejercicio, historial de la rutina.
+- Entrenamiento en directo: autoguardado y recuperación tras cerrar la app, tiempo total, pausar,
+  temporizador de descanso automático (±15 s, pausa, saltar, pitido), tipos de serie, RIR/RPE, lado
+  (unilateral), notas, añadir/quitar series y ejercicios, sustituir, superseries, reordenar,
+  valores anteriores y objetivo propuesto por la progresión doble.
+- Resumen final: duración, volumen, series, reps, récords, comparación con la sesión anterior,
+  grupos musculares, esfuerzo 1–10, notas. Historial por meses.
+- Biblioteca: 62 ejercicios con técnica, pasos, errores, alternativas; buscador, filtros por músculo,
+  material, favoritos y propios; ejercicios personalizados; vídeo (búsqueda en YouTube o enlace propio);
+  evolución e historial por ejercicio (1RM estimado, peso máx., mejor serie, gráfica).
+- Progreso: periodos 7 días / 30 días / 3 m / 6 m / 1 año con comparación, series por músculo, peso, ejercicios.
+- Ajustes: perfil, descanso e incremento por defecto, calendario semanal editable (semana del usuario por
+  defecto), copia JSON, CSV de series y peso, importar copia, borrar datos.
+
+**Pendiente (por orden propuesto):**
+- Fase 2: programas por semanas y semanas de descarga; medidas corporales; fotos de progreso
+  (guardadas en IndexedDB) con comparación; marcas físicas (dominadas, saltos, carrera…);
+  mapa anatómico frontal/posterior; récords por ejercicio en una pantalla propia.
+- Fase 3: nutrición flexible (detallada, aproximada marcada como tal, rápida; alimentos, recetas,
+  batidos y comidas guardadas; objetivo de proteína y medias).
+- Fase 4: calendario mensual con fútbol/partidos/cardio registrados, reprogramar y marcar;
+  recuperación subjetiva diaria (sueño, fatiga, agujetas, energía, estrés) frente a carga.
+- Fase 5: informes semanales/mensuales automáticos, objetivos con % de progreso, calculadoras
+  (discos, 1RM, porcentajes, macros), temporizador independiente, recordatorios.
+
+**Limitaciones de la versión web (decirlo siempre con claridad):** Apple Salud/HealthKit (y por tanto
+Zepp/Amazfit vía Salud), widgets, iCloud y notificaciones fiables en segundo plano solo son posibles en
+una app nativa (EAS + Apple Developer). Alternativa en web: importar el archivo «Exportar datos de Salud».
+
+## Cómo se verifica cada cambio
+
+1. `npm run typecheck` y `EXPO_OFFLINE=1 npm run lint` sin errores.
+2. `EXPO_PUBLIC_BASE_URL=/mi-app-deporte npm run export:web`, servir `dist/` bajo `/mi-app-deporte/`
+   y recorrer los flujos con Playwright a tamaño iPhone (crear rutina, entrenar, recargar a mitad
+   de la sesión, terminar, progreso, copia/importación). Revisar las capturas.

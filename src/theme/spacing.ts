@@ -1,5 +1,6 @@
 /** Escala de 4 puntos. Fila < grupo < sección. */
 export const spacing = {
+  xxs: 2,
   xs: 4,
   sm: 8,
   md: 16,
@@ -12,4 +13,8 @@ export const radius = {
   sm: 8,
   md: 14,
   lg: 22,
+  pill: 999,
 } as const;
+
+/** Altura mínima de los elementos táctiles (HIG: 44 pt). */
+export const touchTarget = 44;

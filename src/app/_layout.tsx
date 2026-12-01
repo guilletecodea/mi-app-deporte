@@ -6,7 +6,9 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
-import { colors } from "@/theme";
+import { useDataHydrated } from "@/features/data/hydration";
+import { requestPersistentStorage } from "@/lib/kv";
+import { colors, fonts } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -15,11 +17,16 @@ export default function RootLayout() {
     BarlowCondensed_600SemiBold,
     BarlowCondensed_700Bold,
   });
-  const ready = fontsLoaded || fontError != null;
+  const hydrated = useDataHydrated();
+  const ready = (fontsLoaded || fontError != null) && hydrated;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
   }, [ready]);
+
+  useEffect(() => {
+    requestPersistentStorage();
+  }, []);
 
   if (!ready) return null;
 
@@ -28,10 +35,25 @@ export default function RootLayout() {
       <StatusBar style="light" />
       <Stack
         screenOptions={{
-          headerShown: false,
           contentStyle: { backgroundColor: colors.background },
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.text,
+          headerTitleStyle: { fontFamily: fonts.displaySemi, fontSize: 20, color: colors.text },
+          headerShadowVisible: false,
+          headerBackTitle: "Atrás",
         }}
-      />
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Inicio" }} />
+        <Stack.Screen name="workout" options={{ title: "Entrenamiento" }} />
+        <Stack.Screen name="history/index" options={{ title: "Historial" }} />
+        <Stack.Screen name="history/[id]" options={{ title: "Entrenamiento" }} />
+        <Stack.Screen name="routines/[id]" options={{ title: "Rutina" }} />
+        <Stack.Screen name="exercises/[id]" options={{ title: "" }} />
+        <Stack.Screen name="exercises/edit" options={{ title: "Nuevo ejercicio" }} />
+        <Stack.Screen name="exercise-picker" options={{ title: "Elegir ejercicio", presentation: "modal" }} />
+        <Stack.Screen name="weight" options={{ title: "Peso corporal" }} />
+        <Stack.Screen name="schedule" options={{ title: "Calendario semanal" }} />
+      </Stack>
     </>
   );
 }

@@ -16,8 +16,10 @@ export const palette = {
   muted: "#8E9AB3",
   /** Acento de marca: tartán de pista. Solo tamaños grandes sobre `night`. */
   tartan: "#C8503A",
-  /** Estados en vivo (cronómetro, sesión activa). Reservado. */
+  /** Estados en vivo (cronómetro, sesión activa). */
   timing: "#F2C14E",
+  /** Errores y acciones destructivas. */
+  danger: "#F07167",
 } as const;
 
 export const colors = {
@@ -26,8 +28,15 @@ export const colors = {
   surfacePressed: palette.raised,
   text: palette.chalk,
   textMuted: palette.muted,
+  /** Texto terciario / placeholders. */
+  textFaint: "#5D6B88",
   accent: palette.tartan,
+  /** Fondo de series completadas. */
+  accentSoft: "rgba(200, 80, 58, 0.16)",
   onAccent: palette.chalk,
   live: palette.timing,
+  onLive: palette.night,
+  danger: palette.danger,
   separator: "rgba(238, 242, 246, 0.12)",
+  input: "rgba(238, 242, 246, 0.07)",
 } as const;

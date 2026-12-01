@@ -12,7 +12,15 @@ export const fonts = {
 
 export const type = {
   wordmark: { fontFamily: fonts.display, fontSize: 56, lineHeight: 54, letterSpacing: 0.5 },
-  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 34 },
+  largeTitle: { fontFamily: fonts.display, fontSize: 40, lineHeight: 42 },
+  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 30 },
+  headline: { fontFamily: fonts.displaySemi, fontSize: 22, lineHeight: 26 },
+  metricLarge: {
+    fontFamily: fonts.displaySemi,
+    fontSize: 34,
+    lineHeight: 36,
+    fontVariant: ["tabular-nums"],
+  },
   metric: {
     fontFamily: fonts.displaySemi,
     fontSize: 22,
@@ -20,5 +28,9 @@ export const type = {
     fontVariant: ["tabular-nums"],
   },
   body: { fontSize: 17, lineHeight: 24 },
+  bodyStrong: { fontSize: 17, lineHeight: 24, fontWeight: "600" },
+  subhead: { fontSize: 15, lineHeight: 20 },
+  subheadStrong: { fontSize: 15, lineHeight: 20, fontWeight: "600" },
   footnote: { fontSize: 13, lineHeight: 18 },
+  caption: { fontSize: 12, lineHeight: 16 },
 } as const satisfies Record<string, TextStyle>;

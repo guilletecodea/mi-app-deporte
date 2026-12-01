@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Icono ATHLETIC OS: curva de pista. Mismo dibujo que src/components/lane-mark.tsx -->
+  <rect width="1024" height="1024" fill="#C8503A"/>
+  <g fill="none" stroke="#EEF2F6" stroke-width="46">
+    <circle cx="0" cy="1024" r="358"/>
+    <circle cx="0" cy="1024" r="512"/>
+    <circle cx="0" cy="1024" r="666"/>
+    <circle cx="0" cy="1024" r="819"/>
+  </g>
+</svg>

@@ -1,22 +1,18 @@
-# mi-app-deporte
+# ATHLETIC OS
 
-App de deporte para iPhone hecha con [Expo](https://expo.dev) (React Native + TypeScript).
+Aplicación deportiva personal para iPhone, hecha con Expo (React Native + TypeScript).
 
-## Empezar
+## Usarla en el iPhone
 
-1. Instalar dependencias:
+1. Abre **https://guilletecodea.github.io/mi-app-deporte/** en Safari.
+2. Pulsa **Compartir** → **Añadir a pantalla de inicio**.
+3. Ábrela desde el icono.
 
-   ```bash
-   npm install
-   ```
+## Desarrollo
 
-2. Arrancar el servidor de desarrollo:
+```bash
+npm install
+npx expo start
+```
 
-   ```bash
-   npx expo start
-   ```
-
-3. En el iPhone, abrir la cámara (o la app **Expo Go**) y escanear el código QR.
-   Si el iPhone no está en la misma Wi-Fi que el PC: `npx expo start --tunnel`.
-
-Las pantallas están en `src/app/` (Expo Router). Más detalles en [`CLAUDE.md`](./CLAUDE.md).
+Decisiones, estructura y comandos: ver [`CLAUDE.md`](./CLAUDE.md).

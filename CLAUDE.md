@@ -78,7 +78,8 @@ app.json            Configuración de la app. app.config.ts solo añade la ruta 
 - Altura a pantalla completa SOLO con CSS en `+html.tsx`, sin medir con JS (vale para cualquier móvil):
   `html.standalone { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))) }` y
   `html.standalone #root { position: fixed; inset: 0 }`. Arregla el fallo de iOS 26 (WebKit 301108):
-  instalada, la zona visible se queda corta en la altura de la barra de estado. La clase `standalone`
+  instalada, la zona visible se queda corta en la altura de la barra de estado. CONFIRMADO por el
+  usuario en su iPhone real (v0.2.4). La clase `standalone`
   la pone un script (`navigator.standalone` o `display-mode`). Mismo enfoque que frappe-ui #1284.
 - NO volver a fijar alturas con JS (`innerHeight`, `screen.height`): se probó y falla según el modelo.
 - La barra de pestañas usa como margen inferior el del dispositivo (mín. 8 px).

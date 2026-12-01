@@ -8,9 +8,15 @@ import { createId } from "@/lib/id";
 import { persistStorage } from "@/lib/persist";
 
 import { detectRecords } from "./stats";
-import type { ActiveWorkout, SetType, Workout, WorkoutExercise, WorkoutSet } from "./types";
+import type { ActiveWorkout, SetType, Workout, WorkoutExercise, WorkoutProgramRef, WorkoutSet } from "./types";
 
 type SetPatch = Partial<Omit<WorkoutSet, "id">>;
+
+export type StartOptions = {
+  program?: WorkoutProgramRef;
+  /** En descarga: fracciones de series y peso. */
+  deload?: { setsFactor: number; weightFactor: number };
+};
 
 type WorkoutsState = {
   /** Historial, del más reciente al más antiguo. */
@@ -18,7 +24,7 @@ type WorkoutsState = {
   /** Sesión en curso. Se guarda en cada cambio: sobrevive a cierres de la app. */
   active: ActiveWorkout | null;
 
-  startWorkout: (routine?: Routine) => void;
+  startWorkout: (routine?: Routine, options?: StartOptions) => void;
   discardWorkout: () => void;
   /** Guarda la sesión en el historial y devuelve su id. */
   finishWorkout: () => string | null;
@@ -64,14 +70,18 @@ function newSet(type: SetType = "efectiva", from?: WorkoutSet): WorkoutSet {
   };
 }
 
-function exerciseFromRoutine(item: Routine["exercises"][number]): WorkoutExercise {
+function exerciseFromRoutine(
+  item: Routine["exercises"][number],
+  deload?: StartOptions["deload"],
+): WorkoutExercise {
+  const sets = deload ? Math.max(1, Math.round(item.sets * deload.setsFactor)) : item.sets;
   return {
     id: createId(),
     exerciseId: item.exerciseId,
     supersetId: item.supersetId,
     notes: "",
     target: {
-      sets: item.sets,
+      sets,
       repMin: item.repMin,
       repMax: item.repMax,
       weight: item.targetWeight,
@@ -79,8 +89,9 @@ function exerciseFromRoutine(item: Routine["exercises"][number]): WorkoutExercis
       rpe: item.rpe,
       restSec: item.restSec,
       notes: item.notes,
+      ...(deload ? { deloadWeightFactor: deload.weightFactor } : {}),
     },
-    sets: Array.from({ length: Math.max(1, item.sets) }, () => newSet()),
+    sets: Array.from({ length: Math.max(1, sets) }, () => newSet()),
   };
 }
 
@@ -115,16 +126,18 @@ export const useWorkoutsStore = create<WorkoutsState>()(
         history: [],
         active: null,
 
-        startWorkout: (routine) => {
+        startWorkout: (routine, options) => {
           if (get().active) return;
+          const baseName = routine?.name ?? "Entrenamiento libre";
           set({
             active: {
               id: createId(),
               routineId: routine?.id,
-              name: routine?.name ?? "Entrenamiento libre",
+              ...(options?.program ? { program: options.program } : {}),
+              name: options?.program?.deload ? `${baseName} (descarga)` : baseName,
               startedAt: Date.now(),
               notes: "",
-              exercises: routine ? routine.exercises.map(exerciseFromRoutine) : [],
+              exercises: routine ? routine.exercises.map((e) => exerciseFromRoutine(e, options?.deload)) : [],
               pausedAt: null,
               pausedTotalMs: 0,
               rest: null,
@@ -145,6 +158,7 @@ export const useWorkoutsStore = create<WorkoutsState>()(
           const workout: Workout = {
             id: active.id,
             routineId: active.routineId,
+            ...(active.program ? { program: active.program } : {}),
             name: active.name,
             startedAt: active.startedAt,
             endedAt: now,

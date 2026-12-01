@@ -42,6 +42,15 @@ export type ExerciseTarget = {
   rpe?: number;
   restSec: number;
   notes: string;
+  /** En semana de descarga: fracción del peso propuesto (p. ej. 0,9). */
+  deloadWeightFactor?: number;
+};
+
+/** Entrenamiento hecho dentro de un programa. */
+export type WorkoutProgramRef = {
+  id: string;
+  week: number;
+  deload: boolean;
 };
 
 export type WorkoutExercise = {
@@ -67,6 +76,7 @@ export type PersonalRecord = {
 export type Workout = {
   id: string;
   routineId?: string;
+  program?: WorkoutProgramRef;
   name: string;
   startedAt: number;
   endedAt: number;

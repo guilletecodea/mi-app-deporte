@@ -46,17 +46,24 @@ export function ExerciseBlock({ item, index, count, supersetStart, linkedWithNex
   const [notesOpen, setNotesOpen] = useState(!!item.notes);
 
   const target = item.target;
-  const advice = useMemo(
-    () =>
-      adviseProgression({
-        repMin: target?.repMin ?? 8,
-        repMax: target?.repMax ?? 12,
-        targetWeight: target?.weight,
-        incrementKg,
-        sessions,
-      }),
-    [target, incrementKg, sessions],
-  );
+  const advice = useMemo(() => {
+    // Las sesiones de descarga no cuentan para la progresión.
+    const base = adviseProgression({
+      repMin: target?.repMin ?? 8,
+      repMax: target?.repMax ?? 12,
+      targetWeight: target?.weight,
+      incrementKg,
+      sessions: sessions.filter((s) => !s.deload),
+    });
+    const factor = target?.deloadWeightFactor;
+    if (!factor) return base;
+    const weight = base.weight != null ? Math.round(base.weight * factor * 2) / 2 : null;
+    return {
+      ...base,
+      weight,
+      reason: `Semana de descarga: ${Math.round(factor * 100)} % del peso${weight != null ? ` (${String(weight).replace(".", ",")} kg)` : ""} y menos series. Sin buscar el fallo.`,
+    };
+  }, [target, incrementKg, sessions]);
 
   const last = sessions[0];
   const lastWorking = last?.sets.filter((s) => s.type !== "calentamiento") ?? [];

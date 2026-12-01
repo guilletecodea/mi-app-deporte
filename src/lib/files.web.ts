@@ -1,3 +1,5 @@
+import { openFileInput } from "./file-input.web";
+
 /**
  * Guarda un archivo. En el iPhone abre el menú Compartir (Guardar en Archivos, AirDrop, Mail…);
  * en otros navegadores lo descarga.
@@ -23,17 +25,7 @@ export async function saveTextFile(name: string, content: string, mime: string):
 }
 
 /** Abre el selector de archivos y devuelve el texto (o null si se cancela). */
-export function pickTextFile(accept: string): Promise<string | null> {
-  return new Promise((resolve, reject) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = accept;
-    input.onchange = () => {
-      const file = input.files?.[0];
-      if (!file) return resolve(null);
-      file.text().then(resolve, reject);
-    };
-    input.oncancel = () => resolve(null);
-    input.click();
-  });
+export async function pickTextFile(accept: string): Promise<string | null> {
+  const file = await openFileInput(accept);
+  return file ? file.text() : null;
 }

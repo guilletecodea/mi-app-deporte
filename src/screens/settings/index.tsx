@@ -5,7 +5,15 @@ import { Platform, StyleSheet, Text, View } from "react-native";
 import { Group, Row, Section, Separator } from "@/components/group";
 import { LabeledNumber } from "@/components/fields";
 import { Screen } from "@/components/screen";
-import { backupFileName, createBackup, eraseAllData, restoreBackup, weightsCsv, workoutsCsv } from "@/features/data/backup";
+import {
+  backupFileName,
+  createBackup,
+  eraseAllData,
+  measurementsCsv,
+  restoreBackup,
+  weightsCsv,
+  workoutsCsv,
+} from "@/features/data/backup";
 import { useSettingsStore } from "@/features/settings/store";
 import { useInstallState } from "@/hooks/use-install-state";
 import { useScreenDiagnostics } from "@/hooks/use-screen-diagnostics";
@@ -131,12 +139,16 @@ export function Settings() {
           <Row icon="calendar" label="Calendario semanal" detail="Gimnasio, fútbol, partidos y descanso" onPress={() => router.push("/schedule")} />
           <Separator />
           <Row icon="scale" label="Peso corporal" onPress={() => router.push("/weight")} />
+          <Separator />
+          <Row icon="edit" label="Medidas corporales" onPress={() => router.push("/measurements")} />
+          <Separator />
+          <Row icon="calendar" label="Programas por semanas" onPress={() => router.push("/programs")} />
         </Group>
       </Section>
 
       <Section
         title="Tus datos"
-        footer={`Todo se guarda solo en este dispositivo. Exporta una copia de vez en cuando y guárdala en Archivos o iCloud Drive.${
+        footer={`Todo se guarda solo en este dispositivo. Exporta una copia de vez en cuando y guárdala en Archivos o iCloud Drive. Las fotos de progreso no van en la copia.${
           lastBackupAt ? ` Última copia: ${formatDate(lastBackupAt)}.` : " Aún no has hecho ninguna copia."
         }`}
       >
@@ -156,6 +168,12 @@ export function Settings() {
             icon="share"
             label="Exportar peso corporal (CSV)"
             onPress={() => run(() => saveTextFile(backupFileName("csv", "-peso"), weightsCsv(), "text/csv"))}
+          />
+          <Separator />
+          <Row
+            icon="share"
+            label="Exportar medidas (CSV)"
+            onPress={() => run(() => saveTextFile(backupFileName("csv", "-medidas"), measurementsCsv(), "text/csv"))}
           />
           <Separator />
           <Row icon="trash" label="Borrar todos los datos" destructive onPress={erase} />

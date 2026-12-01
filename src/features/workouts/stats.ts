@@ -80,6 +80,8 @@ export type ExerciseSession = {
   bests: ExerciseBests;
   volume: number;
   target?: WorkoutExercise["target"];
+  /** Sesión de una semana de descarga. */
+  deload: boolean;
 };
 
 /** Sesiones de un ejercicio, de la más reciente a la más antigua. */
@@ -97,6 +99,7 @@ export function exerciseSessions(history: Workout[], exerciseId: string): Exerci
       bests: bestsFromSets(sets),
       volume: entries.reduce((sum, e) => sum + exerciseVolume(e), 0),
       target: entries[0].target,
+      deload: w.program?.deload === true,
     });
   }
   return sessions.sort((a, b) => b.date - a.date);

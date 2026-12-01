@@ -2,6 +2,8 @@ import { useSyncExternalStore } from "react";
 
 import { useBodyStore } from "@/features/body/store";
 import { useExercisesStore } from "@/features/exercises/store";
+import { usePerformanceStore } from "@/features/performance/store";
+import { useProgramsStore } from "@/features/programs/store";
 import { useRoutinesStore } from "@/features/routines/store";
 import { useSettingsStore } from "@/features/settings/store";
 import { useWorkoutsStore } from "@/features/workouts/store";
@@ -13,6 +15,8 @@ export const PERSISTED_STORES = [
   useWorkoutsStore,
   useBodyStore,
   useSettingsStore,
+  usePerformanceStore,
+  useProgramsStore,
 ] as const;
 
 function subscribe(onChange: () => void) {

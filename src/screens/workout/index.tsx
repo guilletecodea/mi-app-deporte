@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/empty-state";
 import { TextField } from "@/components/fields";
 import { Screen } from "@/components/screen";
 import { useOpenPicker } from "@/features/exercises/use-open-picker";
+import { advanceProgramIfWeekComplete } from "@/features/programs/use-active-program";
 import { activeElapsedSec, useWorkoutsStore } from "@/features/workouts/store";
 import { confirmAction } from "@/lib/confirm";
 import { formatClock } from "@/lib/format";
@@ -62,6 +63,7 @@ export function LiveWorkout() {
     }
     leaving.current = true;
     const id = actions.finishWorkout();
+    advanceProgramIfWeekComplete();
     if (id) router.replace({ pathname: "/history/[id]", params: { id, fresh: "1" } });
   };
 

@@ -57,11 +57,14 @@ src/
     workouts/       store (historial + sesión activa con autoguardado y descanso), stats.ts (volumen,
                     1RM Epley, récords, series por músculo), hooks.
     progression/    rules.ts: progresión doble con reglas fijas y explicadas (sin IA).
-    body/           Registros de peso corporal.
+    body/           Peso, medidas corporales (cm) y datos de fotos de progreso (las imágenes van aparte).
+    performance/    Marcas físicas: catálogo de pruebas (ids estables), pruebas propias, registros.
+    programs/       Programas por semanas con semanas de descarga; programa activo y avance de semana.
     settings/       Perfil, preferencias, calendario semanal (por defecto, la semana del usuario).
     data/           hydration.ts (lista PERSISTED_STORES) y backup.ts (JSON/CSV, importar, borrar).
-  lib/              Utilidades: kv (IndexedDB en web / AsyncStorage nativo), persist, dates, format,
-                    confirm (window.confirm en web), files (compartir/descargar y elegir archivos), beep.
+  lib/              Utilidades: idb (IndexedDB: almacenes "kv" y "photos"), kv, photo-store, image
+                    (elige y comprime fotos a 1280 px), file-input (input oculto añadido al DOM),
+                    persist, dates, format, confirm, files (compartir/descargar y elegir archivos), beep.
   hooks/            use-install-state (¿Safari o instalada?).
   theme/            ÚNICA fuente de colores, espaciados, radios y tipografía.
 public/             Archivos web estáticos: manifest.json e iconos (icons/).
@@ -101,6 +104,11 @@ app.json            Configuración de la app. app.config.ts solo añade la ruta 
 - Los ids de `catalog.ts` no se cambian nunca (el historial los referencia).
 - Series que cuentan para estadísticas: completadas y no de calentamiento (`isWorkingSet`).
 - Los récords se calculan al terminar la sesión y se guardan en el entrenamiento.
+- Fotos: la imagen (Blob) está en el almacén "photos" de IndexedDB y sus datos en `body.photos`
+  con el mismo id. La copia JSON NO incluye las imágenes (solo sus datos). Borrar datos las borra.
+- Programas: cada entrenamiento de programa guarda `program: { id, week, deload }`. Las sesiones de
+  descarga se excluyen de la progresión doble y del estancamiento. La semana avanza sola al
+  completar todas las rutinas de la semana (`advanceProgramIfWeekComplete`).
 
 ## Convenciones
 
@@ -196,10 +204,18 @@ progresión, nutrición, calendario, recuperación, informes, objetivos, ajustes
 - Ajustes: perfil, descanso e incremento por defecto, calendario semanal editable (semana del usuario por
   defecto), copia JSON, CSV de series y peso, importar copia, borrar datos.
 
+**Fase 2 (hecha, v0.3.0):**
+- Programas por semanas: rutinas por semana, nº de semanas, semanas de descarga (series y peso en %),
+  programa activo, semana actual, avance automático; Inicio y Entrenar proponen la siguiente sesión.
+- Medidas corporales (8 medidas): registro, evolución por medida, comparación entre fechas, CSV.
+- Fotos de progreso (frontal, lateral, espalda): privadas en el dispositivo, comparación antes/después,
+  línea temporal.
+- Marcas físicas: 11 pruebas base (dominadas, flexiones, fondos, plancha, saltos, sprint, velocidad,
+  1 km, 5 km, Cooper) y pruebas propias; mejor marca, evolución, historial.
+- Mapa anatómico frontal/posterior por series del periodo y series semanales por músculo (8 semanas).
+- Récords personales: últimos récords y mejores marcas por ejercicio.
+
 **Pendiente (por orden propuesto):**
-- Fase 2: programas por semanas y semanas de descarga; medidas corporales; fotos de progreso
-  (guardadas en IndexedDB) con comparación; marcas físicas (dominadas, saltos, carrera…);
-  mapa anatómico frontal/posterior; récords por ejercicio en una pantalla propia.
 - Fase 3: nutrición flexible (detallada, aproximada marcada como tal, rápida; alimentos, recetas,
   batidos y comidas guardadas; objetivo de proteína y medias).
 - Fase 4: calendario mensual con fútbol/partidos/cardio registrados, reprogramar y marcar;

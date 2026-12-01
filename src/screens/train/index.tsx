@@ -6,6 +6,7 @@ import { Button, IconButton } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Group, Row, Section, Separator } from "@/components/group";
 import { Screen } from "@/components/screen";
+import { useActiveProgram } from "@/features/programs/use-active-program";
 import { useRoutinesStore } from "@/features/routines/store";
 import { workoutVolume } from "@/features/workouts/stats";
 import { useWorkoutsStore } from "@/features/workouts/store";
@@ -20,6 +21,7 @@ export function Train() {
   const history = useWorkoutsStore((s) => s.history);
   const active = useWorkoutsStore((s) => s.active);
   const start = useStartWorkout();
+  const program = useActiveProgram();
 
   const lastByRoutine = new Map<string, number>();
   for (const w of history) {
@@ -38,6 +40,35 @@ export function Train() {
       ) : (
         <Button label="Empezar entrenamiento libre" icon="play" size="lg" onPress={() => start()} />
       )}
+
+      <Section title="Programa">
+        <Group>
+          {program ? (
+            <Row
+              icon="calendar"
+              iconColor={program.deload ? colors.live : colors.accent}
+              label={program.program.name}
+              detail={`Semana ${program.week} de ${program.program.weeks}${program.deload ? ", descarga" : ""}. ${
+                program.next ? `Siguiente: ${program.next.name}` : "Semana completada"
+              }`}
+              onPress={() => router.push({ pathname: "/programs/[id]", params: { id: program.program.id } })}
+            />
+          ) : (
+            <Row
+              icon="calendar"
+              label="Programas por semanas"
+              detail="Bloques de varias semanas con semanas de descarga"
+              onPress={() => router.push("/programs")}
+            />
+          )}
+          {program ? (
+            <>
+              <Separator />
+              <Row label="Todos los programas" onPress={() => router.push("/programs")} />
+            </>
+          ) : null}
+        </Group>
+      </Section>
 
       <Section
         title="Rutinas"
@@ -67,7 +98,7 @@ export function Train() {
                         label={`Empezar ${r.name}`}
                         color={colors.accent}
                         disabled={count === 0}
-                        onPress={() => start(r)}
+                        onPress={() => start(r, program?.program.routineIds.includes(r.id) ? program.options : undefined)}
                       />
                     }
                   />

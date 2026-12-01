@@ -2,6 +2,8 @@ import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { BarChart } from "@/components/bar-chart";
+import { BodyMap } from "@/components/body-map";
 import { Button } from "@/components/button";
 import { ChipRow } from "@/components/chip";
 import { EmptyState } from "@/components/empty-state";
@@ -12,6 +14,7 @@ import { Screen } from "@/components/screen";
 import { Stat } from "@/components/stat";
 import { useBodyStore } from "@/features/body/store";
 import { useExerciseLookup } from "@/features/exercises/store";
+import { MUSCLES, MUSCLE_LABELS, type Muscle } from "@/features/exercises/types";
 import { useSettingsStore } from "@/features/settings/store";
 import {
   allTimeBests,
@@ -22,7 +25,7 @@ import {
   workoutsBetween,
 } from "@/features/workouts/stats";
 import { useWorkoutsStore } from "@/features/workouts/store";
-import { DAY_MS, fromDayKey, startOfDay } from "@/lib/dates";
+import { DAY_MS, fromDayKey, startOfDay, startOfWeek } from "@/lib/dates";
 import { useNow } from "@/lib/use-now";
 import { formatKg, formatNumber, formatVolume } from "@/lib/format";
 import { colors, spacing, type } from "@/theme";
@@ -45,6 +48,7 @@ export function Progress() {
   const goalWeight = useSettingsStore((s) => s.profile.goalWeightKg);
   const lookup = useExerciseLookup();
   const [period, setPeriod] = useState<Period>("mes");
+  const [muscle, setMuscle] = useState<Muscle | null>(null);
 
   const now = useNow(60_000);
   const today = startOfDay(now).getTime() + DAY_MS;
@@ -75,6 +79,34 @@ export function Progress() {
   }, [history]);
 
   const periodWeights = weights.filter((w) => fromDayKey(w.day).getTime() >= from);
+  const muscleSets = setsByMuscle(current, lookup);
+
+  // Evolución semanal (8 semanas) de las series del músculo elegido (o del más trabajado).
+  const thisWeek = startOfWeek(now).getTime();
+  const weekly = Array.from({ length: 8 }, (_, i) => {
+    const start = thisWeek - (7 - i) * 7 * DAY_MS;
+    return { start, sets: setsByMuscle(workoutsBetween(history, start, start + 7 * DAY_MS), lookup) };
+  });
+  const eightWeeks = setsByMuscle(workoutsBetween(history, weekly[0].start, today), lookup);
+  const topMuscle =
+    (Object.entries(eightWeeks) as [Muscle, number][]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "pecho";
+  const shownMuscle = muscle ?? topMuscle;
+
+  const bodyLinks = (
+    <Section title="Cuerpo y rendimiento">
+      <Group>
+        <Row icon="scale" label="Peso corporal" onPress={() => router.push("/weight")} />
+        <Separator />
+        <Row icon="edit" label="Medidas corporales" detail="Pecho, cintura, brazos, muslo…" onPress={() => router.push("/measurements")} />
+        <Separator />
+        <Row icon="video" label="Fotos de progreso" detail="Frontal, lateral y espalda" onPress={() => router.push("/photos")} />
+        <Separator />
+        <Row icon="flag" label="Marcas físicas" detail="Dominadas, saltos, carrera…" onPress={() => router.push("/performance")} />
+        <Separator />
+        <Row icon="trophy" label="Récords personales" onPress={() => router.push("/records")} />
+      </Group>
+    </Section>
+  );
 
   if (history.length === 0 && weights.length === 0) {
     return (
@@ -82,8 +114,8 @@ export function Progress() {
         <EmptyState
           title="Aquí verás tu evolución"
           body="Termina tu primer entrenamiento o registra tu peso y aparecerán tus estadísticas, récords y gráficas."
-          action={<Button label="Registrar peso" icon="scale" onPress={() => router.push("/weight")} />}
         />
+        {bodyLinks}
       </Screen>
     );
   }
@@ -106,11 +138,28 @@ export function Progress() {
         </Group>
       </Section>
 
-      <Section title="Series por músculo" footer="1 serie por músculo principal y 0,5 por secundario.">
+      <Section title="Mapa muscular" footer="Series efectivas del periodo: 1 por músculo principal y 0,5 por secundario.">
         <Group style={styles.padded}>
-          <MuscleBars data={setsByMuscle(current, lookup)} />
+          <BodyMap data={muscleSets} />
+          <MuscleBars data={muscleSets} />
         </Group>
       </Section>
+
+      {history.length > 0 ? (
+        <Section title="Series por semana" footer="Últimas 8 semanas. La barra de color es la semana actual.">
+          <ChipRow bleed options={MUSCLES} value={shownMuscle} onChange={(m) => setMuscle(m)} labels={MUSCLE_LABELS} />
+          <Group style={styles.padded}>
+            <BarChart
+              bars={weekly.map((w, i) => ({
+                label: i === weekly.length - 1 ? "Esta" : `${new Date(w.start).getDate()}/${new Date(w.start).getMonth() + 1}`,
+                value: Math.round((w.sets[shownMuscle] ?? 0) * 10) / 10,
+              }))}
+            />
+          </Group>
+        </Section>
+      ) : null}
+
+      {bodyLinks}
 
       <Section
         title="Peso corporal"

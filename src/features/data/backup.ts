@@ -1,14 +1,18 @@
 import { useBodyStore } from "@/features/body/store";
+import { MEASURES, MEASURE_LABELS } from "@/features/body/types";
 import { findExercise, useExercisesStore } from "@/features/exercises/store";
 import { MUSCLE_LABELS } from "@/features/exercises/types";
+import { usePerformanceStore } from "@/features/performance/store";
+import { useProgramsStore } from "@/features/programs/store";
 import { useRoutinesStore } from "@/features/routines/store";
 import { DEFAULT_PREFERENCES, DEFAULT_SCHEDULE, useSettingsStore } from "@/features/settings/store";
 import { useWorkoutsStore } from "@/features/workouts/store";
 import { SET_TYPE_LABELS } from "@/features/workouts/types";
 import { toDayKey } from "@/lib/dates";
+import { clearPhotos } from "@/lib/photo-store";
 
 const APP_ID = "athletic-os";
-const BACKUP_VERSION = 1;
+const BACKUP_VERSION = 2;
 
 export type Backup = {
   app: typeof APP_ID;
@@ -19,6 +23,12 @@ export type Backup = {
     routines: ReturnType<typeof useRoutinesStore.getState>["routines"];
     workouts: ReturnType<typeof useWorkoutsStore.getState>["history"];
     weights: ReturnType<typeof useBodyStore.getState>["weights"];
+    /** Desde la versión 2 de la copia. */
+    measurements?: ReturnType<typeof useBodyStore.getState>["measurements"];
+    /** Solo los datos de cada foto: las imágenes no van en la copia (ocuparían demasiado). */
+    photos?: ReturnType<typeof useBodyStore.getState>["photos"];
+    performance?: Pick<ReturnType<typeof usePerformanceStore.getState>, "customTests" | "entries">;
+    programs?: Pick<ReturnType<typeof useProgramsStore.getState>, "programs" | "active">;
     settings: Pick<ReturnType<typeof useSettingsStore.getState>, "profile" | "preferences" | "schedule">;
   };
 };
@@ -26,6 +36,9 @@ export type Backup = {
 export function createBackup(): Backup {
   const ex = useExercisesStore.getState();
   const st = useSettingsStore.getState();
+  const body = useBodyStore.getState();
+  const perf = usePerformanceStore.getState();
+  const prog = useProgramsStore.getState();
   return {
     app: APP_ID,
     version: BACKUP_VERSION,
@@ -34,7 +47,11 @@ export function createBackup(): Backup {
       exercises: { custom: ex.custom, favorites: ex.favorites, videoUrls: ex.videoUrls },
       routines: useRoutinesStore.getState().routines,
       workouts: useWorkoutsStore.getState().history,
-      weights: useBodyStore.getState().weights,
+      weights: body.weights,
+      measurements: body.measurements,
+      photos: body.photos,
+      performance: { customTests: perf.customTests, entries: perf.entries },
+      programs: { programs: prog.programs, active: prog.active },
       settings: { profile: st.profile, preferences: st.preferences, schedule: st.schedule },
     },
   };
@@ -71,7 +88,12 @@ export function restoreBackup(text: string): { workouts: number; routines: numbe
   });
   useRoutinesStore.setState({ routines: d.routines });
   useWorkoutsStore.setState({ history: d.workouts });
-  useBodyStore.setState({ weights: d.weights ?? [] });
+  useBodyStore.setState({ weights: d.weights ?? [], measurements: d.measurements ?? [], photos: d.photos ?? [] });
+  usePerformanceStore.setState({
+    customTests: d.performance?.customTests ?? [],
+    entries: d.performance?.entries ?? [],
+  });
+  useProgramsStore.setState({ programs: d.programs?.programs ?? [], active: d.programs?.active ?? null });
   useSettingsStore.setState({
     profile: d.settings?.profile ?? {},
     preferences: { ...DEFAULT_PREFERENCES, ...d.settings?.preferences },
@@ -85,7 +107,10 @@ export function eraseAllData(): void {
   useExercisesStore.setState({ custom: [], favorites: [], videoUrls: {} });
   useRoutinesStore.setState({ routines: [] });
   useWorkoutsStore.setState({ history: [], active: null });
-  useBodyStore.setState({ weights: [] });
+  useBodyStore.setState({ weights: [], measurements: [], photos: [] });
+  usePerformanceStore.setState({ customTests: [], entries: [] });
+  useProgramsStore.setState({ programs: [], active: null });
+  void clearPhotos();
   useSettingsStore.setState({ profile: {}, preferences: DEFAULT_PREFERENCES, schedule: DEFAULT_SCHEDULE });
 }
 
@@ -145,4 +170,12 @@ export function weightsCsv(): string {
   const rows = ["fecha;peso_kg"];
   for (const w of useBodyStore.getState().weights) rows.push(`${w.day};${String(w.kg).replace(".", ",")}`);
   return "﻿" + rows.join("\n");
+}
+
+export function measurementsCsv(): string {
+  const rows = [["fecha", ...MEASURES.map((m) => `${MEASURE_LABELS[m].toLowerCase().replace(/ /g, "_")}_cm`)].join(";")];
+  for (const m of useBodyStore.getState().measurements) {
+    rows.push([m.day, ...MEASURES.map((k) => (m.values[k] != null ? String(m.values[k]).replace(".", ",") : ""))].join(";"));
+  }
+  return "\uFEFF" + rows.join("\n");
 }

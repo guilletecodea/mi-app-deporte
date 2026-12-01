@@ -9,6 +9,7 @@ import { LineChart } from "@/components/line-chart";
 import { Screen } from "@/components/screen";
 import { Stat } from "@/components/stat";
 import { useBodyStore } from "@/features/body/store";
+import { useActiveProgram } from "@/features/programs/use-active-program";
 import { useRoutinesStore } from "@/features/routines/store";
 import { nextGymDay } from "@/features/settings/schedule";
 import { useSettingsStore } from "@/features/settings/store";
@@ -55,6 +56,7 @@ export function Dashboard() {
   const weekSets = weekWorkouts.reduce((s, w) => s + workoutSetCount(w), 0);
   const weekVolume = weekWorkouts.reduce((s, w) => s + workoutVolume(w), 0);
 
+  const program = useActiveProgram();
   const next = nextGymDay(schedule, today);
   const nextRoutine = next?.day.routineId ? routines.find((r) => r.id === next.day.routineId) : undefined;
   const todayPlan = schedule[weekdayIndex(today)];
@@ -68,6 +70,37 @@ export function Dashboard() {
     <Screen title="Hoy" subtitle={formatLongDate(today)} headerRight={<LaneMark size={40} />}>
       {active ? (
         <ActiveWorkoutBanner />
+      ) : program ? (
+        <Group style={styles.nextCard}>
+          <Text style={[styles.cardKicker, program.deload && styles.deload]}>
+            {program.program.name}, semana {program.week} de {program.program.weeks}
+            {program.deload ? ", descarga" : ""}
+          </Text>
+          <Text style={styles.cardTitle}>
+            {program.next ? program.next.name : program.week >= program.program.weeks ? "Programa completado" : "Semana completada"}
+          </Text>
+          <Text style={styles.cardBody}>
+            {program.done.size} de {program.program.routineIds.length} sesiones hechas esta semana
+            {program.deload ? ". Semana de descarga: menos series y menos peso" : ""}. Hoy:{" "}
+            {DAY_ACTIVITY_LABELS[todayPlan.activity].toLowerCase()}.
+          </Text>
+          <View style={styles.cardActions}>
+            {program.next ? (
+              <Button
+                label={`Empezar ${program.next.name}`}
+                icon="play"
+                size="lg"
+                onPress={() => program.next && start(program.next, program.options)}
+              />
+            ) : (
+              <Button
+                label="Ver programa"
+                variant="secondary"
+                onPress={() => router.push({ pathname: "/programs/[id]", params: { id: program.program.id } })}
+              />
+            )}
+          </View>
+        </Group>
       ) : (
         <Group style={styles.nextCard}>
           <Text style={styles.cardKicker}>
@@ -188,6 +221,9 @@ const styles = StyleSheet.create({
   cardKicker: {
     ...type.subheadStrong,
     color: colors.accent,
+  },
+  deload: {
+    color: colors.live,
   },
   cardTitle: {
     ...type.title,

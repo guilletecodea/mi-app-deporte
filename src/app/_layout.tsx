@@ -56,6 +56,13 @@ export default function RootLayout() {
         <Stack.Screen name="exercise-picker" options={{ title: "Elegir ejercicio", presentation: "modal" }} />
         <Stack.Screen name="weight" options={{ title: "Peso corporal" }} />
         <Stack.Screen name="schedule" options={{ title: "Calendario semanal" }} />
+        <Stack.Screen name="measurements" options={{ title: "Medidas corporales" }} />
+        <Stack.Screen name="photos" options={{ title: "Fotos de progreso" }} />
+        <Stack.Screen name="performance/index" options={{ title: "Marcas físicas" }} />
+        <Stack.Screen name="performance/[id]" options={{ title: "Marca" }} />
+        <Stack.Screen name="programs/index" options={{ title: "Programas" }} />
+        <Stack.Screen name="programs/[id]" options={{ title: "Programa" }} />
+        <Stack.Screen name="records" options={{ title: "Récords personales" }} />
       </Stack>
     </SafeAreaProvider>
   );

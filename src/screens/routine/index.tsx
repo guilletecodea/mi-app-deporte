@@ -9,6 +9,7 @@ import { Screen } from "@/components/screen";
 import { useOpenPicker } from "@/features/exercises/use-open-picker";
 import { useExerciseLookup } from "@/features/exercises/store";
 import { MUSCLE_LABELS } from "@/features/exercises/types";
+import { useActiveProgram } from "@/features/programs/use-active-program";
 import { useRoutinesStore } from "@/features/routines/store";
 import type { RoutineExercise } from "@/features/routines/types";
 import { workoutVolume } from "@/features/workouts/stats";
@@ -26,6 +27,7 @@ export function RoutineEditor({ id }: { id: string }) {
   const lookup = useExerciseLookup();
   const openPicker = useOpenPicker();
   const start = useStartWorkout();
+  const program = useActiveProgram();
 
   if (!routine) {
     return (
@@ -192,7 +194,7 @@ export function RoutineEditor({ id }: { id: string }) {
             icon="play"
             size="lg"
             disabled={routine.exercises.length === 0}
-            onPress={() => start(routine)}
+            onPress={() => start(routine, program?.program.routineIds.includes(routine.id) ? program.options : undefined)}
           />
           <View style={styles.row}>
             <Button

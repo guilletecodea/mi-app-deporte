@@ -106,6 +106,10 @@ export function Progress() {
         <Row icon="trophy" label="Récords personales" onPress={() => router.push("/records")} />
         <Separator />
         <Row icon="note" label="Nutrición" detail="Calorías, proteína y medias semanales" onPress={() => router.push("/nutrition")} />
+        <Separator />
+        <Row icon="history" label="Recuperación" detail="Sueño, sensaciones, FC, HRV y carga" onPress={() => router.push("/recovery")} />
+        <Separator />
+        <Row icon="calendar" label="Calendario" detail="Mes y semana, actividades hechas" onPress={() => router.push("/calendar")} />
       </Group>
     </Section>
   );

@@ -67,6 +67,8 @@ export function Train() {
               <Row label="Todos los programas" onPress={() => router.push("/programs")} />
             </>
           ) : null}
+          <Separator />
+          <Row icon="calendar" label="Calendario" detail="Planifica, mueve sesiones y apunta fútbol o cardio" onPress={() => router.push("/calendar")} />
         </Group>
       </Section>
 

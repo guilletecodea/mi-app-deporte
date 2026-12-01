@@ -63,9 +63,14 @@ src/
     nutrition/      foods.ts (alimentos por 100 g/ml, ids estables), dishes.ts (platos para registro
                     aproximado), store (registros, alimentos propios, favoritos, comidas guardadas, objetivos),
                     calc.ts, hooks (resumen del día/rango, objetivo de proteína).
-    settings/       Perfil, preferencias, calendario semanal (por defecto, la semana del usuario).
+    calendar/       Calendario: la semana habitual (settings.schedule) es la plantilla; `days[día]` guarda
+                    los días cambiados (sustituyen la plantilla). Mover, añadir, marcar hecho con minutos
+                    y esfuerzo. load.ts: carga = minutos × esfuerzo (sRPE). hooks: useCalendarDays().
+    recovery/       Registro diario subjetivo (6 escalas 1–5 + horas), métricas de salud por día
+                    (FC reposo, FC media, HRV, sueño y fases, pasos, energía activa), readiness.ts.
+    settings/       Perfil, preferencias, semana habitual (por defecto, la semana del usuario).
     data/           hydration.ts (lista PERSISTED_STORES) y backup.ts (JSON/CSV, importar, borrar).
-  lib/              Utilidades: idb (IndexedDB: almacenes "kv" y "photos"), kv, photo-store, image
+  lib/              Utilidades: health-import (lee export.xml de Apple Salud por streaming), idb (IndexedDB: almacenes "kv" y "photos"), kv, photo-store, image
                     (elige y comprime fotos a 1280 px), file-input (input oculto añadido al DOM),
                     persist, dates, format, confirm, files (compartir/descargar y elegir archivos), beep.
   hooks/            use-install-state (¿Safari o instalada?).
@@ -113,6 +118,14 @@ app.json            Configuración de la app. app.config.ts solo añade la ruta 
   `approximate: true` en platos aproximados y estimaciones manuales: se muestran con «≈». Las medias
   solo cuentan días con registros (no obligar a apuntarlo todo). Objetivo de proteína por kg (usa el
   último peso) o en gramos; kcal, carbohidratos y grasa son opcionales.
+- Calendario: Inicio y el calendario usan SIEMPRE el plan efectivo (`useCalendarDays`), no la plantilla.
+  Un gimnasio cuenta como hecho si hay entrenamiento ese día. La carga es una estimación (sRPE);
+  entrenamientos sin esfuerzo valorado usan 6/10.
+- Recuperación: la «sensación general» (0–100) es la media de TUS escalas (fatiga, agujetas y estrés
+  invertidas). Nunca presentarla como medición ni diagnóstico. Apple Salud: se importa el
+  `export.xml` (último año); si varias fuentes registran pasos, energía o sueño se usa la que más
+  registra ese día (evita contar iPhone + banda dos veces); el sueño prefiere fuentes con fases.
+  Fechas de Salud "AAAA-MM-DD hh:mm:ss +0100" → convertir a ISO "+01:00" (Safari no acepta "+0100").
 - Programas: cada entrenamiento de programa guarda `program: { id, week, deload }`. Las sesiones de
   descarga se excluyen de la progresión doble y del estancamiento. La semana avanza sola al
   completar todas las rutinas de la semana (`advanceProgramIfWeekComplete`).
@@ -231,9 +244,16 @@ progresión, nutrición, calendario, recuperación, informes, objetivos, ajustes
 - Día con navegación por fechas, totales, proteína frente a objetivo (%), medias de 7 días y gráfica.
 - Inicio muestra la nutrición de hoy. Copia de seguridad v3 y CSV de nutrición.
 
+**Fase 4 (hecha, v0.5.0):**
+- Calendario mensual y semanal sobre la semana habitual: añadir gimnasio (con rutina), fútbol, partido,
+  cardio, suave o descanso; mover sesiones a otro día; marcar hecho con minutos y esfuerzo; volver a
+  lo habitual; detalle por día con entrenamientos, carga y sensación. Inicio usa el calendario real.
+- Recuperación: registro diario (horas, calidad del sueño, recuperación, energía, fatiga, agujetas,
+  estrés, nota), sensación general, métricas (a mano o importadas), carga diaria y semanal frente a
+  sensación, tendencias de sueño, FC en reposo y HRV (30 días).
+- Importación de Apple Salud (export.xml, incluye Zepp/Amazfit) y CSV de recuperación. Copia v4.
+
 **Pendiente (por orden propuesto):**
-- Fase 4: calendario mensual con fútbol/partidos/cardio registrados, reprogramar y marcar;
-  recuperación subjetiva diaria (sueño, fatiga, agujetas, energía, estrés) frente a carga.
 - Fase 5: informes semanales/mensuales automáticos, objetivos con % de progreso, calculadoras
   (discos, 1RM, porcentajes, macros), temporizador independiente, recordatorios.
 

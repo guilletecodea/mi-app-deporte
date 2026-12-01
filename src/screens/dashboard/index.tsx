@@ -10,17 +10,19 @@ import { Screen } from "@/components/screen";
 import { Stat } from "@/components/stat";
 import { GoalBar } from "@/components/goal-bar";
 import { useBodyStore } from "@/features/body/store";
+import { useCalendarDays } from "@/features/calendar/hooks";
+import { readiness, readinessLabel } from "@/features/recovery/readiness";
+import { useRecoveryStore } from "@/features/recovery/store";
 import { useDaySummary, useProteinTarget } from "@/features/nutrition/hooks";
 import { useActiveProgram } from "@/features/programs/use-active-program";
 import { useRoutinesStore } from "@/features/routines/store";
-import { nextGymDay } from "@/features/settings/schedule";
 import { useSettingsStore } from "@/features/settings/store";
 import { DAY_ACTIVITY_LABELS } from "@/features/settings/types";
 import { workoutSetCount, workoutVolume, workoutsBetween } from "@/features/workouts/stats";
 import { useWorkoutsStore } from "@/features/workouts/store";
 import { useStartWorkout } from "@/features/workouts/use-start-workout";
 import { useNow } from "@/lib/use-now";
-import { DAY_MS, addDays, fromDayKey, sameDay, startOfWeek, toDayKey, weekdayIndex } from "@/lib/dates";
+import { DAY_MS, addDays, fromDayKey, sameDay, startOfWeek, toDayKey } from "@/lib/dates";
 import {
   WEEKDAYS_SHORT,
   formatDate,
@@ -46,7 +48,6 @@ export function Dashboard() {
   const history = useWorkoutsStore((s) => s.history);
   const active = useWorkoutsStore((s) => s.active);
   const routines = useRoutinesStore((s) => s.routines);
-  const schedule = useSettingsStore((s) => s.schedule);
   const goalWeight = useSettingsStore((s) => s.profile.goalWeightKg);
   const weights = useBodyStore((s) => s.weights);
   const start = useStartWorkout();
@@ -61,9 +62,21 @@ export function Dashboard() {
   const program = useActiveProgram();
   const todayNutrition = useDaySummary(toDayKey(today));
   const proteinGoal = useProteinTarget();
-  const next = nextGymDay(schedule, today);
-  const nextRoutine = next?.day.routineId ? routines.find((r) => r.id === next.day.routineId) : undefined;
-  const todayPlan = schedule[weekdayIndex(today)];
+  const getDay = useCalendarDays();
+  const todayInfo = getDay(toDayKey(today));
+  // Próximo día con gimnasio pendiente según el calendario real (con los cambios de cada día).
+  let next: { date: Date; offset: number; routineId?: string } | null = null;
+  for (let offset = 0; offset < 14 && !next; offset++) {
+    const date = addDays(today, offset);
+    const info = getDay(toDayKey(date));
+    const gym = info.items.find((i) => i.kind === "gimnasio" && !i.done);
+    if (gym && !(offset === 0 && info.workouts.length > 0)) next = { date, offset, routineId: gym.routineId };
+  }
+  const nextRoutine = next?.routineId ? routines.find((r) => r.id === next.routineId) : undefined;
+  const todayMain = todayInfo.items.find((i) => i.kind !== "descanso") ?? todayInfo.items[0];
+  const todayPlan = { activity: todayMain?.kind ?? "descanso", note: todayMain?.note };
+  const todayCheckin = useRecoveryStore((s) => s.checkins.find((c) => c.day === toDayKey(today)));
+  const todayReadiness = readiness(todayCheckin);
   const last = history[0];
 
   const currentWeight = weights[weights.length - 1];
@@ -135,12 +148,18 @@ export function Dashboard() {
         </Group>
       )}
 
-      <Section title="Esta semana">
+      <Section
+        title="Esta semana"
+        action={<Button label="Calendario" variant="ghost" icon="calendar" onPress={() => router.push("/calendar")} />}
+      >
         <Group style={styles.padded}>
           <View style={styles.week}>
-            {schedule.map((day, i) => {
+            {Array.from({ length: 7 }, (_, i) => {
               const date = addDays(weekStart, i);
-              const trained = weekWorkouts.some((w) => sameDay(w.startedAt, date));
+              const info = getDay(toDayKey(date));
+              const main = info.items.find((x) => x.kind !== "descanso") ?? info.items[0];
+              const day = { activity: main?.kind ?? "descanso" };
+              const trained = info.active;
               const isToday = sameDay(date, today);
               return (
                 <View key={i} style={[styles.day, isToday && styles.today]}>
@@ -159,6 +178,19 @@ export function Dashboard() {
             <Stat label="Series" value={String(weekSets)} />
           </View>
           <Text style={styles.footnote}>Volumen levantado: {formatVolume(weekVolume)}</Text>
+        </Group>
+      </Section>
+
+      <Section
+        title="Recuperación"
+        action={<Button label={todayCheckin ? "Ver" : "Anotar"} variant="ghost" icon={todayCheckin ? undefined : "plus"} onPress={() => router.push("/recovery")} />}
+      >
+        <Group style={styles.padded}>
+          <Text style={styles.footnote}>
+            {todayReadiness != null
+              ? `Sensación general de hoy: ${todayReadiness}/100 (${readinessLabel(todayReadiness).toLowerCase()}). Carga de hoy: ${formatNumber(todayInfo.load)}.`
+              : "¿Cómo has dormido y cómo te sientes? Regístralo en 20 segundos para ver tu recuperación frente a la carga."}
+          </Text>
         </Group>
       </Section>
 

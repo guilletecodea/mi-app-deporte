@@ -1,11 +1,13 @@
 import { useBodyStore } from "@/features/body/store";
 import { MEASURES, MEASURE_LABELS } from "@/features/body/types";
+import { useCalendarStore } from "@/features/calendar/store";
 import { findExercise, useExercisesStore } from "@/features/exercises/store";
 import { MUSCLE_LABELS } from "@/features/exercises/types";
 import { DEFAULT_GOALS, useNutritionStore } from "@/features/nutrition/store";
 import { MEAL_SLOT_LABELS } from "@/features/nutrition/types";
 import { usePerformanceStore } from "@/features/performance/store";
 import { useProgramsStore } from "@/features/programs/store";
+import { useRecoveryStore } from "@/features/recovery/store";
 import { useRoutinesStore } from "@/features/routines/store";
 import { DEFAULT_PREFERENCES, DEFAULT_SCHEDULE, useSettingsStore } from "@/features/settings/store";
 import { useWorkoutsStore } from "@/features/workouts/store";
@@ -14,7 +16,7 @@ import { toDayKey } from "@/lib/dates";
 import { clearPhotos } from "@/lib/photo-store";
 
 const APP_ID = "athletic-os";
-const BACKUP_VERSION = 3;
+const BACKUP_VERSION = 4;
 
 export type Backup = {
   app: typeof APP_ID;
@@ -36,6 +38,9 @@ export type Backup = {
       ReturnType<typeof useNutritionStore.getState>,
       "entries" | "customFoods" | "favoriteFoods" | "savedMeals" | "goals"
     >;
+    /** Desde la versión 4 de la copia. */
+    calendar?: Pick<ReturnType<typeof useCalendarStore.getState>, "days">;
+    recovery?: Pick<ReturnType<typeof useRecoveryStore.getState>, "checkins" | "health">;
     settings: Pick<ReturnType<typeof useSettingsStore.getState>, "profile" | "preferences" | "schedule">;
   };
 };
@@ -47,6 +52,7 @@ export function createBackup(): Backup {
   const perf = usePerformanceStore.getState();
   const prog = useProgramsStore.getState();
   const nut = useNutritionStore.getState();
+  const rec = useRecoveryStore.getState();
   return {
     app: APP_ID,
     version: BACKUP_VERSION,
@@ -67,6 +73,8 @@ export function createBackup(): Backup {
         savedMeals: nut.savedMeals,
         goals: nut.goals,
       },
+      calendar: { days: useCalendarStore.getState().days },
+      recovery: { checkins: rec.checkins, health: rec.health },
       settings: { profile: st.profile, preferences: st.preferences, schedule: st.schedule },
     },
   };
@@ -116,6 +124,8 @@ export function restoreBackup(text: string): { workouts: number; routines: numbe
     savedMeals: d.nutrition?.savedMeals ?? [],
     goals: d.nutrition?.goals ?? DEFAULT_GOALS,
   });
+  useCalendarStore.setState({ days: d.calendar?.days ?? {} });
+  useRecoveryStore.setState({ checkins: d.recovery?.checkins ?? [], health: d.recovery?.health ?? [] });
   useSettingsStore.setState({
     profile: d.settings?.profile ?? {},
     preferences: { ...DEFAULT_PREFERENCES, ...d.settings?.preferences },
@@ -133,6 +143,8 @@ export function eraseAllData(): void {
   usePerformanceStore.setState({ customTests: [], entries: [] });
   useProgramsStore.setState({ programs: [], active: null });
   useNutritionStore.setState({ entries: [], customFoods: [], favoriteFoods: [], savedMeals: [], goals: DEFAULT_GOALS });
+  useCalendarStore.setState({ days: {} });
+  useRecoveryStore.setState({ checkins: [], health: [], lastImportAt: undefined });
   void clearPhotos();
   useSettingsStore.setState({ profile: {}, preferences: DEFAULT_PREFERENCES, schedule: DEFAULT_SCHEDULE });
 }
@@ -211,6 +223,40 @@ export function nutritionCsv(): string {
   for (const e of entries) {
     rows.push(
       [e.day, MEAL_SLOT_LABELS[e.meal], csvCell(e.name), Math.round(e.kcal), num(e.p), num(e.c), num(e.f), e.approximate ? "sí" : "no"].join(";"),
+    );
+  }
+  return "\uFEFF" + rows.join("\n");
+}
+
+/** Recuperación: registro subjetivo y métricas de salud por día. */
+export function recoveryCsv(): string {
+  const { checkins, health } = useRecoveryStore.getState();
+  const days = [...new Set([...checkins.map((c) => c.day), ...health.map((h) => h.day)])].sort();
+  const rows = [
+    "fecha;horas_dormidas;calidad_sueno;recuperacion;energia;fatiga;agujetas;estres;fc_reposo;hrv_ms;suenio_min;pasos;energia_activa_kcal;nota",
+  ];
+  for (const day of days) {
+    const c = checkins.find((x) => x.day === day);
+    const h = health.find((x) => x.day === day);
+    rows.push(
+      [
+        day,
+        c?.sleepHours,
+        c?.sleepQuality,
+        c?.recovery,
+        c?.energy,
+        c?.fatigue,
+        c?.soreness,
+        c?.stress,
+        h?.restingHr,
+        h?.hrv,
+        h?.sleepMin,
+        h?.steps,
+        h?.activeKcal,
+        c?.note,
+      ]
+        .map((v) => (typeof v === "number" ? String(v).replace(".", ",") : csvCell(v)))
+        .join(";"),
     );
   }
   return "\uFEFF" + rows.join("\n");

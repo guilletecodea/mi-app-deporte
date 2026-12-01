@@ -69,6 +69,9 @@ export default function RootLayout() {
         <Stack.Screen name="nutrition/meal" options={{ title: "Comida guardada" }} />
         <Stack.Screen name="nutrition/food" options={{ title: "Alimento" }} />
         <Stack.Screen name="nutrition/goals" options={{ title: "Objetivos de nutrición" }} />
+        <Stack.Screen name="calendar" options={{ title: "Calendario" }} />
+        <Stack.Screen name="recovery/index" options={{ title: "Recuperación" }} />
+        <Stack.Screen name="recovery/import" options={{ title: "Importar de Apple Salud" }} />
       </Stack>
     </SafeAreaProvider>
   );

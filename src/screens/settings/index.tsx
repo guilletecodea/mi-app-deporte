@@ -11,6 +11,7 @@ import {
   eraseAllData,
   measurementsCsv,
   nutritionCsv,
+  recoveryCsv,
   restoreBackup,
   weightsCsv,
   workoutsCsv,
@@ -181,6 +182,12 @@ export function Settings() {
           <Separator />
           <Row
             icon="share"
+            label="Exportar recuperación (CSV)"
+            onPress={() => run(() => saveTextFile(backupFileName("csv", "-recuperacion"), recoveryCsv(), "text/csv"))}
+          />
+          <Separator />
+          <Row
+            icon="share"
             label="Exportar nutrición (CSV)"
             onPress={() => run(() => saveTextFile(backupFileName("csv", "-nutricion"), nutritionCsv(), "text/csv"))}
           />
@@ -189,13 +196,16 @@ export function Settings() {
         </Group>
       </Section>
 
-      <Section title="Apple Salud">
-        <Group style={styles.padded}>
-          <Text style={styles.body}>
-            {Platform.OS === "web"
-              ? "La versión instalada desde Safari no puede leer Apple Salud: Apple solo lo permite a apps nativas. Ver «Futuro: app nativa» en la documentación del proyecto."
-              : "La conexión con Apple Salud necesita una development build con HealthKit."}
-          </Text>
+      <Section
+        title="Apple Salud y Zepp"
+        footer={
+          Platform.OS === "web"
+            ? "La conexión directa y automática con Salud solo es posible en una app de la App Store. Desde aquí puedes importar la exportación de Salud, que incluye los datos de tu banda vía Zepp."
+            : "La conexión directa con Apple Salud necesita una development build con HealthKit."
+        }
+      >
+        <Group>
+          <Row icon="import" label="Importar datos de Apple Salud" detail="Sueño, FC en reposo, HRV, pasos, energía" onPress={() => router.push("/recovery/import")} />
         </Group>
       </Section>
 

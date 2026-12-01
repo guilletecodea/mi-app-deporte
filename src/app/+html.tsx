@@ -26,7 +26,8 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="theme-color" content={palette.night} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        {/* "black": barra de estado opaca; la app empieza debajo de la hora y la batería (sin solaparse). */}
+        <meta name="apple-mobile-web-app-status-bar-style" content="black" />
         <meta name="apple-mobile-web-app-title" content="ATHLETIC OS" />
         <link rel="apple-touch-icon" href={`${base}/icons/apple-touch-icon.png`} />
         <link rel="manifest" href={`${base}/manifest.json`} />
@@ -44,21 +45,17 @@ export default function Root({ children }: PropsWithChildren) {
 }
 
 /**
- * Abierta desde la pantalla de inicio, iOS a veces calcula la altura de la página sin la barra de
- * estado y deja un hueco abajo. En ese modo la app ocupa la pantalla entera: se fija la altura real.
+ * La altura de la app es exactamente la zona visible (window.innerHeight). En iPhone, "100%"
+ * puede no coincidir con lo visible y dejar un hueco o cortar la barra inferior.
  */
 const fullHeightScript = `
 (function () {
-  var standalone = window.navigator.standalone === true ||
-    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-  if (!standalone) return;
   function fit() {
-    var h = Math.max(window.innerHeight, window.screen.height);
-    document.documentElement.style.setProperty("--app-height", h + "px");
+    document.documentElement.style.setProperty("--app-height", window.innerHeight + "px");
   }
   fit();
   window.addEventListener("resize", fit);
-  window.addEventListener("orientationchange", fit);
+  window.addEventListener("orientationchange", function () { setTimeout(fit, 300); });
 })();
 `;
 

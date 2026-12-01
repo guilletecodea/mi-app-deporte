@@ -8,6 +8,7 @@ import { Screen } from "@/components/screen";
 import { backupFileName, createBackup, eraseAllData, restoreBackup, weightsCsv, workoutsCsv } from "@/features/data/backup";
 import { useSettingsStore } from "@/features/settings/store";
 import { useInstallState } from "@/hooks/use-install-state";
+import { useScreenDiagnostics } from "@/hooks/use-screen-diagnostics";
 import { confirmAction, notify } from "@/lib/confirm";
 import { pickTextFile, saveTextFile } from "@/lib/files";
 import { formatDate } from "@/lib/format";
@@ -20,6 +21,7 @@ export function Settings() {
   const lastBackupAt = useSettingsStore((s) => s.lastBackupAt);
   const { updateProfile, updatePreferences, markBackup } = useSettingsStore.getState();
   const install = useInstallState();
+  const diagnostics = useScreenDiagnostics();
 
   const run = async (action: () => Promise<void>) => {
     try {
@@ -173,6 +175,8 @@ export function Settings() {
       <Text style={styles.version}>
         ATHLETIC OS {Constants.expoConfig?.version}
         {install === "installed" ? ", instalada en la pantalla de inicio" : install === "browser" ? ", abierta en Safari" : ""}
+        {"\n"}
+        {diagnostics}
       </Text>
     </Screen>
   );

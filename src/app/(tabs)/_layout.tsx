@@ -14,7 +14,7 @@ function tabIcon(name: IconName) {
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
-  const bottom = Math.max(insets.bottom, 8);
+  const bottom = Math.max(insets.bottom, 6);
   return (
     <Tabs
       screenOptions={{
@@ -25,8 +25,8 @@ export default function TabsLayout() {
           backgroundColor: colors.background,
           borderTopColor: colors.separator,
           borderTopWidth: StyleSheet.hairlineWidth,
-          height: 56 + bottom,
-          paddingTop: 6,
+          height: 52 + bottom,
+          paddingTop: 4,
           paddingBottom: bottom,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },

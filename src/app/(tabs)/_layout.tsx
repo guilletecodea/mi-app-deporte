@@ -14,7 +14,7 @@ function tabIcon(name: IconName) {
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
-  const bottom = Math.max(insets.bottom, 6);
+  const bottom = Math.max(insets.bottom, 8);
   return (
     <Tabs
       screenOptions={{
@@ -25,7 +25,7 @@ export default function TabsLayout() {
           backgroundColor: colors.background,
           borderTopColor: colors.separator,
           borderTopWidth: StyleSheet.hairlineWidth,
-          height: 60 + bottom,
+          height: 56 + bottom,
           paddingTop: 6,
           paddingBottom: bottom,
         },

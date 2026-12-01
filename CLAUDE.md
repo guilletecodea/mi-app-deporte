@@ -74,12 +74,17 @@ app.json            Configuración de la app. app.config.ts solo añade la ruta 
 - Expo Router (SDK 58) da márgenes seguros a 0 en la web. Por eso `src/app/_layout.tsx` envuelve la app
   en su propio `SafeAreaProvider`, que mide los reales con `env(safe-area-inset-*)`. No quitarlo: sin él,
   la cabecera queda bajo la hora/batería y la barra inferior bajo el indicador de inicio.
-- Barra de estado `black-translucent` (la que tiene el iPhone del usuario; iOS la fija al instalar).
-  En modo app iOS da a la página la altura de la pantalla + la barra de estado (comprobado con captura
-  real: la barra de pestañas quedaba 59 pt fuera). `+html.tsx` fija `--app-height` = `screen.height`
-  solo en modo app. No usar `innerHeight` ni `100%` para esto.
-- Ajustes muestra al final un diagnóstico (ventana, pantalla, bordes) para pedir capturas al usuario.
-  TEMPORAL: también aparece al final de Inicio; quitarlo cuando el ajuste en el iPhone esté confirmado.
+- Barra de estado `black-translucent` (iOS la fija al instalar; cambiarla obliga a reinstalar).
+- Altura a pantalla completa SOLO con CSS en `+html.tsx`, sin medir con JS (vale para cualquier móvil):
+  `html.standalone { min-height: min(100lvh, calc(100% + env(safe-area-inset-top))) }` y
+  `html.standalone #root { position: fixed; inset: 0 }`. Arregla el fallo de iOS 26 (WebKit 301108):
+  instalada, la zona visible se queda corta en la altura de la barra de estado. La clase `standalone`
+  la pone un script (`navigator.standalone` o `display-mode`). Mismo enfoque que frappe-ui #1284.
+- NO volver a fijar alturas con JS (`innerHeight`, `screen.height`): se probó y falla según el modelo.
+- La barra de pestañas usa como margen inferior el del dispositivo (mín. 8 px).
+- Ajustes muestra al final un diagnóstico (ventana, pantalla, visible, bordes) para pedir capturas.
+- Probar siempre la matriz de móviles (iPhone SE, 15 Pro, 15 Pro Max, Pixel 7; en Safari y como app)
+  comprobando que la barra inferior y el título quedan dentro de la zona segura y que no hay scroll de página.
 - Usar siempre `useSafeAreaInsets()` para separar contenido de los bordes; nunca márgenes fijos.
 - Para probarlo sin iPhone: simular los márgenes en Playwright (59 px arriba, 34 px abajo) parcheando
   `getComputedStyle` del elemento de medición de react-native-safe-area-context.

@@ -33,7 +33,7 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="manifest" href={`${base}/manifest.json`} />
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: documentStyle }} />
-        <script dangerouslySetInnerHTML={{ __html: fullScreenScript }} />
+        <script dangerouslySetInnerHTML={{ __html: standaloneScript }} />
         {headNodes}
       </head>
       <body {...bodyAttributes}>
@@ -45,28 +45,29 @@ export default function Root({ children }: PropsWithChildren) {
 }
 
 /**
- * Abierta desde la pantalla de inicio, la app ocupa la pantalla entera, pero iOS da a la página una
- * altura mayor (pantalla + barra de estado) y la barra de pestañas queda fuera. Comprobado con una
- * captura de un iPhone real. En ese modo la altura correcta es la de la pantalla (screen.height).
- * En Safari normal no se toca nada.
+ * Detecta si la app se abrió desde la pantalla de inicio. En iOS `display-mode` no es fiable,
+ * por eso se usa también `navigator.standalone`. Marca <html class="standalone">.
  */
-const fullScreenScript = `
+const standaloneScript = `
 (function () {
   var standalone = window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-  if (!standalone) return;
-  function fit() {
-    var portrait = !window.matchMedia || window.matchMedia("(orientation: portrait)").matches;
-    var h = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-    document.documentElement.style.setProperty("--app-height", h + "px");
-  }
-  fit();
-  window.addEventListener("orientationchange", function () { setTimeout(fit, 300); });
+  if (standalone) document.documentElement.classList.add("standalone");
 })();
 `;
 
+/**
+ * Altura a pantalla completa sin medir nada con JavaScript (sirve para cualquier móvil):
+ * - En Safari normal: la página ocupa el 100 % de la zona visible.
+ * - Instalada en iOS 26 con barra translúcida, la zona visible se queda corta en la altura de la
+ *   barra de estado (WebKit 301108) mientras la página sea más baja que la pantalla. Se alarga la
+ *   página hasta la pantalla real (100lvh) con el tope 100 % + margen superior, y la raíz se fija
+ *   a los bordes de la zona visible. Si el margen superior es 0 (barra opaca, Android), no cambia nada.
+ */
 const documentStyle = `
-html, body, #root { height: var(--app-height, 100%); }
+html, body, #root { height: 100%; }
+html.standalone { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
+html.standalone #root { position: fixed; top: 0; right: 0; bottom: 0; left: 0; height: auto; }
 html, body { background-color: ${palette.night}; overscroll-behavior: none; }
 body { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 `;

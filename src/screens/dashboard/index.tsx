@@ -16,7 +16,6 @@ import { DAY_ACTIVITY_LABELS } from "@/features/settings/types";
 import { workoutSetCount, workoutVolume, workoutsBetween } from "@/features/workouts/stats";
 import { useWorkoutsStore } from "@/features/workouts/store";
 import { useStartWorkout } from "@/features/workouts/use-start-workout";
-import { useScreenDiagnostics } from "@/hooks/use-screen-diagnostics";
 import { useNow } from "@/lib/use-now";
 import { DAY_MS, addDays, fromDayKey, sameDay, startOfWeek, weekdayIndex } from "@/lib/dates";
 import {
@@ -48,8 +47,6 @@ export function Dashboard() {
   const goalWeight = useSettingsStore((s) => s.profile.goalWeightKg);
   const weights = useBodyStore((s) => s.weights);
   const start = useStartWorkout();
-  // TEMPORAL: medidas de pantalla para ajustar el iPhone del usuario. Quitar cuando esté resuelto.
-  const diagnostics = useScreenDiagnostics();
 
   const today = useNow(60_000);
   const weekStart = startOfWeek(today);
@@ -178,8 +175,6 @@ export function Dashboard() {
           </Group>
         </Section>
       ) : null}
-
-      <Text style={styles.diagnostics}>v0.2.2, {diagnostics}</Text>
     </Screen>
   );
 }
@@ -252,10 +247,5 @@ const styles = StyleSheet.create({
   footnote: {
     ...type.footnote,
     color: colors.textMuted,
-  },
-  diagnostics: {
-    ...type.caption,
-    color: colors.textFaint,
-    textAlign: "center",
   },
 });
